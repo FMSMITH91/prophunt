@@ -7,5 +7,8 @@ __pycache__/
 # Garry's Mod API definitions fetched by tools/dev-setup.sh.
 .luals/
 
-# Local editor and assistant settings.
+# Local editor and assistant files.
 .claude/
+.claudeignore
+CLAUDE.md
+CLAUDE.local.md
