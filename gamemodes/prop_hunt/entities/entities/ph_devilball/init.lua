@@ -17,6 +17,9 @@ function ENT:StopTeslaSpark()
 end
 
 function ENT:Initialize()
+	-- Checked here rather than by each thing that spawns one: maps place them too.
+	if !PHX:QCVar( "ph_enable_devil_balls" ) then self:Remove() return end
+
 	self:SetModel(self.model)
 	self:PhysicsInit(SOLID_BBOX)
 	self:SetMoveType(MOVETYPE_NONE)

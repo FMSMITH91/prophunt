@@ -41,6 +41,8 @@ end
 
 function ENT:Initialize()
 	if SERVER then
+		-- Checked here rather than by each thing that spawns one: maps place them too.
+		if !PHX:QCVar( "ph_enable_decoy_reward" ) then self:Remove() return end
 	
 		local ModelCondition = self:GetApplyModelFromMap()
 		if ModelCondition > 0 then
@@ -69,7 +71,7 @@ function ENT:Initialize()
 		if self:GetOverrideHealth() > 0 then
 			self.health = self:GetOverrideHealth()
 		else
-			self.health = GetConVar( "ph_decoy_health" ):GetInt() or 10
+			self.health = GetConVar( "ph_decoy_health" ):GetInt()
 		end
 		
 	end

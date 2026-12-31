@@ -17,6 +17,9 @@ ENT.sounds = {
 }
 
 function ENT:Initialize()
+	-- Checked here rather than by each thing that spawns one: maps place them too.
+	if !PHX:QCVar( "ph_enable_lucky_balls" ) then self:Remove() return end
+
 	self:SetModel( self.model[math.random(1,#self.model)] )
 	self:PhysicsInit(SOLID_VPHYSICS)
 	self:SetMoveType(MOVETYPE_VPHYSICS)
