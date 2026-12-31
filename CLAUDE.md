@@ -18,7 +18,6 @@ Priority: rules marked **Critical** break the game for players if ignored; the r
 - **Critical:** list each new client file with `AddCSLuaFile` in `gamemodes/base_phx/gamemode/init.lua`; unlisted files are not sent to players
 - Edits under `materials/` don't reach players; clients load the workshop addon named in `resource.AddWorkshop` (prop_hunt `init.lua`)
 - `derma.DefineControl` creates globals; add new ones to `diagnostics.globals` in .luarc.json
-- `.claude/hooks/glualint-on-edit.sh` lints each edited .lua file and reports errors only
 
 ## CI
 
