@@ -15,8 +15,8 @@ SetGlobalBool("InRound", true)
 local last   -- the player from the latest unstuck() call
 local function unstuck(opts)
   opts = opts or {}
-  local p = S.Player{ team = opts.team or TEAM_PROPS, alive = (opts.alive ~= false),
-                      onground = (opts.onground ~= false) }
+  local p = S.Player{ team = opts.team or TEAM_PROPS, alive = opts.alive ~= false,
+                      onground = opts.onground ~= false }
   -- a living prop owns a ph_prop; a dead one does not (OnDeath nils it)
   if opts.alive ~= false and (opts.team or TEAM_PROPS) == TEAM_PROPS then
     p.ph_prop = { GetPropSize = function() return 16, 16, 32 end, __valid = true }
@@ -70,9 +70,9 @@ for _, t in ipairs{ 0, 1, 2, 3, 15, 30, 60 } do
   check(("blindlock %-2d -> hunter ends up armed"):format(t), armed(t), true)
 end
 SetGlobalBool("PHX.BlindStatus", false)
-local p = S.Player{ team = TEAM_HUNTERS, info = { cl_playercolor = "1 1 1" } }
-HUNTER:OnSpawn(p)
-check("blind disabled -> armed immediately", #p.weapons > 0, true)
+local hunter = S.Player{ team = TEAM_HUNTERS, info = { cl_playercolor = "1 1 1" } }
+HUNTER:OnSpawn(hunter)
+check("blind disabled -> armed immediately", #hunter.weapons > 0, true)
 
 print("\n== prop spawn must survive the entity limit ==")
 loadblocks("sh_player.lua@CreatePlayerPropEntity",

@@ -160,7 +160,7 @@ local function PHX___openWarningDialog( bFoundError, tResult )
 			form["labelAddErr_"..k]:Dock(FILL)
 			form["labelAddErr_"..k]:SetContentAlignment(4)
 			form["labelAddErr_"..k]:DockMargin(8,2,4,2)
-			form["labelAddErr_"..k]:SetText( string.format( "Workshop ID [%s]: '%s' (%s)", wsid, name, (isloaded and "Enabled" or "Disabled") ) )
+			form["labelAddErr_"..k]:SetText( string.format( "Workshop ID [%s]: '%s' (%s)", wsid, name, isloaded and "Enabled" or "Disabled" ) )
 			form["labelAddErr_"..k]:SetFont("HudHintTextLarge")
 			form["labelAddErr_"..k]:SetTextColor(Color(240,40,72))
 			form["labelAddErr_"..k]:SetWrap(true)
@@ -201,7 +201,7 @@ local function GetConflictingAddons( data )
 	local t = {}
 	if data and data ~= nil then
 		local r = util.JSONToTable( data )
-		if (r) and r ~= nil then
+		if r and r ~= nil then
 			t = r
 		end
 	end
@@ -212,7 +212,7 @@ local function GetConflictingAddons( data )
 	if istable(addons) and (not table.IsEmpty(addons)) then
 		-- let's do a check
 		for _,id in pairs( t ) do
-			if (addons[id]) or addons[id] ~= nil then
+			if addons[id] or addons[id] ~= nil then
 				-- Found!
 				local addon	= addons[id]
 				
@@ -269,9 +269,7 @@ local function GetConflictingAddons( data )
 		
 	end
 	
-	if CLIENT then
-		if xErr > 0 then PHX___openWarningDialog( found, result ) end
-	end
+	if CLIENT and xErr > 0 then PHX___openWarningDialog( found, result ) end
 end
 
 local cooldown = 86400*2 --2 days.

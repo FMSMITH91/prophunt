@@ -227,9 +227,7 @@ end
 
 function MapVote.GetFromULX()
 
-	if (ulx) then
-		if (ulx.votemaps) then return ulx.votemaps end
-	end
+	if ulx and ulx.votemaps then return ulx.votemaps end
 	
 	print("[MapVote] WARNING: ULX is not installed! Couldn't get any list from 'votemap' data!")
 	return {}

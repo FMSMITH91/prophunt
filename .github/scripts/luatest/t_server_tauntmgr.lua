@@ -68,11 +68,11 @@ local function req(opts)
 end
 
 -- the paths that must keep working
-check("mode 2, in round, cooldowns clear: plays", (req{}), 1)
-check("mode 1 (menu only): plays", (req{ mode = 1 }), 1)
-check("mode 2, fake taunt: plays from a map prop", (req{ fake = true }), 1)
-check("[F3] 10s ago: plays", (req{ lastF3 = 990 }), 1)
-check("empty taunt list (C in any mode): the cheer still plays", (req{ mode = 0, fallback = true, name = "___fail", snd = "___fail" }), 1)
+check("mode 2, in round, cooldowns clear: plays", req{}, 1)
+check("mode 1 (menu only): plays", req{ mode = 1 }, 1)
+check("mode 2, fake taunt: plays from a map prop", req{ fake = true }, 1)
+check("[F3] 10s ago: plays", req{ lastF3 = 990 }, 1)
+check("empty taunt list (C in any mode): the cheer still plays", req{ mode = 0, fallback = true, name = "___fail", snd = "___fail" }, 1)
 TAUNT_FALLBACK = nil
 local function told(p, key) for _, m in ipairs(p.chat) do if m[2] == key then return true end end return false end
 local _, fp = req{ fake = true }
@@ -83,10 +83,10 @@ check("no prop to play it on: not told it played", told(fp, "PHX_CTAUNT_PLAYED_O
 S.entsByClass["prop_physics"] = { decoy }
 
 -- what only the client enforced before
-check("mode 0: a crafted custom taunt is refused", (req{ mode = 0 }), 0)
-check("mode 0: a crafted fake taunt is refused", (req{ mode = 0, fake = true }), 0)
-check("[F3] 1s ago: refused (ph_normal_taunt_delay)", (req{ lastF3 = 999 }), 0)
-check("round over: refused", (req{ inRound = false }), 0)
+check("mode 0: a crafted custom taunt is refused", req{ mode = 0 }, 0)
+check("mode 0: a crafted fake taunt is refused", req{ mode = 0, fake = true }, 0)
+check("[F3] 1s ago: refused (ph_normal_taunt_delay)", req{ lastF3 = 999 }, 0)
+check("round over: refused", req{ inRound = false }, 0)
 
 print("\n== cheap checks first, and failures are rate-limited ==")
 local n, p = req{ name = "nope", snd = "../../cfg/server.cfg" }
@@ -98,7 +98,7 @@ check("known name, path not in the cache: no filesystem lookup", fsLookups, 0)
 req{}
 check("a valid taunt still checks the file exists", fsLookups, 1)
 S.fileExists["sound/" .. PROPTAUNT] = false
-check("valid entry but the file is gone: refused", (req{}), 0)
+check("valid entry but the file is gone: refused", req{}, 0)
 S.fileExists["sound/" .. PROPTAUNT] = true
 
 local spam = S.Player{ team = TEAM_PROPS, vars = { LastTauntTime = 0, CLastTauntTime = 0 } }
@@ -109,6 +109,6 @@ _G.CURTIME = _G.CURTIME + 0.3
 _, p2 = req{ ply = spam, name = "nope" }
 check("after 0.3s: handled again", #p2.chat, 1)
 _G.CURTIME = _G.CURTIME + 0.3
-check("after 0.3s: a good request plays", (req{ ply = spam }), 1)
+check("after 0.3s: a good request plays", req{ ply = spam }, 1)
 
 report()

@@ -27,9 +27,7 @@ local ConVarTranslate = {
 			-- value by calling RunConsoleCommand.
 			cvars.AddChangeCallback(name, function() SetGlobalString(name, GetConVar(name):GetString()) end, "phx.sync_" .. name)
 			
-			if (data and data ~= nil) then
-				if type(data) == "function" then data( name, value ) end
-			end
+			if data and data ~= nil and type(data) == "function" then data( name, value ) end
 		end,
 		Get = function(name, value)
 			return GetGlobalString(name, value) --default: 'error'.
@@ -52,9 +50,7 @@ local ConVarTranslate = {
 			-- value by calling RunConsoleCommand.
 			cvars.AddChangeCallback(name, function() SetGlobalBool(name, GetConVar(name):GetBool()) end, "phx.sync_" .. name)
 			
-			if (data and data ~= nil) then
-				if type(data) == "function" then data( name, value ) end
-			end
+			if data and data ~= nil and type(data) == "function" then data( name, value ) end
 		end,
 		Get = function(name, value)
 			return GetGlobalBool(name, tobool(value))
@@ -86,9 +82,7 @@ local ConVarTranslate = {
 			-- value by calling RunConsoleCommand.
 			cvars.AddChangeCallback(name, function() SetGlobalInt(name, GetConVar(name):GetInt()) end, "phx.sync_" .. name)
 			
-			if (f and f ~= nil) then
-				if type(f) == "function" then f( name, value ) end
-			end
+			if f and f ~= nil and type(f) == "function" then f( name, value ) end
 		end,
 		Get = function(name, value)
 			return GetGlobalInt(name, tonumber(value))
@@ -118,9 +112,7 @@ local ConVarTranslate = {
 			-- value by calling RunConsoleCommand.
 			cvars.AddChangeCallback(name, function() SetGlobalFloat(name, GetConVar(name):GetFloat()) end, "phx.sync_" .. name)
 			
-			if (f and f ~= nil) then
-				if type(f) == "function" then f( name, value ) end
-			end
+			if f and f ~= nil and type(f) == "function" then f( name, value ) end
 		end,
 		Get = function(name, value)
 			return GetGlobalFloat(name, tonumber(value))
@@ -510,9 +502,7 @@ if CLIENT then
 		CreateClientConVar(name, value, shouldSave, isUserInfo, help, mn, mx)
 		
 		-- do something within the function with associated cvar, if any.
-		if (func and func ~= nil) then
-			if type(func) == "function" then func(name, value) end
-		end
+		if func and func ~= nil and type(func) == "function" then func(name, value) end
 	end
 	
 	-- immediately create convars

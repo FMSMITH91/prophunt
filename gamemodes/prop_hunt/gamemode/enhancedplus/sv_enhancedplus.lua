@@ -106,8 +106,8 @@ function GM:TeleportPlayerToClosestSpawnpoint(pl)
 			if rescuePos == nil then rescuePos = pos end
 
 			if firstPos == nil then
-				local x, y, z = (pos - playerPos):Unpack()
-				local sum = math.abs(x) + math.abs(y) + math.abs(z)
+				local dx, dy, dz = (pos - playerPos):Unpack()
+				local sum = math.abs(dx) + math.abs(dy) + math.abs(dz)
 				if sum > 50 then
 					firstPos = pos
 				end
@@ -273,8 +273,7 @@ function GM:TryNormalUnstuck(pl)
 			trace.start = target
 			trace.endpos = target
 
-			local traceResult = util.TraceHull(trace)
-			if not traceResult.Hit then
+			if not util.TraceHull(trace).Hit then
 				local correctedTarget = target - Vector(0, 0, hullCheckHeight)
 				pl:SetPos(correctedTarget)
 				if pl:IsOnGround() then
@@ -311,11 +310,9 @@ function GM:TryNormalUnstuck(pl)
 	end
 	]]
 	
-	if PHX:GetCVar( "ph_disabletpunstuckinround" ) then
-		if !PHX:IsBlindStatus() then -- same as above, don't allow when hunter is released
-			pl:PHXChatInfo("WARNING", "UNSTUCK_SPAWNPOINTS_DISABLED")
-			return
-		end
+	if PHX:GetCVar( "ph_disabletpunstuckinround" ) and !PHX:IsBlindStatus() then -- same as above, don't allow when hunter is released
+		pl:PHXChatInfo("WARNING", "UNSTUCK_SPAWNPOINTS_DISABLED")
+		return
 	end
 
 	-- No spawnpoint found: stay put rather than drop onto whatever is below.
@@ -442,42 +439,38 @@ function GM:CheckTeamBalance( bDontKillPlayer )
 	local highest
 
 	for id, tm in pairs( team.GetAllTeams() ) do
-		if ( id > 0 && id < 1000 && team.Joinable( id ) ) then
-			if ( !highest || team.NumPlayers( id ) > team.NumPlayers( highest ) ) then
-			
-				highest = id
-			
-			end
+		if id > 0 && id < 1000 && team.Joinable( id ) && (!highest || team.NumPlayers( id ) > team.NumPlayers( highest )) then
+
+			highest = id
+
 		end
 	end
 
 	if not highest then return end
 
 	for id, tm in pairs( team.GetAllTeams() ) do
-		if ( id ~= highest and id > 0 && id < 1000 && team.Joinable( id ) ) then
-			if team.NumPlayers( id ) < team.NumPlayers( highest ) then
-				while team.NumPlayers( id ) < team.NumPlayers( highest ) - 1 do
-				
-					local ply = GAMEMODE:FindLeastCommittedPlayerOnTeam( highest )
+		if id ~= highest and id > 0 && id < 1000 && team.Joinable( id ) and team.NumPlayers( id ) < team.NumPlayers( highest ) then
+			while team.NumPlayers( id ) < team.NumPlayers( highest ) - 1 do
 
-					-- base_phx's version breaks here and this override dropped it.
-					-- Without it a nil pick keeps the `while` spinning forever.
-					if !IsValid( ply ) then break end
+				local ply = GAMEMODE:FindLeastCommittedPlayerOnTeam( highest )
 
-					if !bDontKillPlayer then ply:Kill() end
-					-- :SetTeam() bug where ply.PHXHasLoadout still true, OnPreRoundRestart will handles it.
-					ply:SetTeam( id )
-					PHX:VerboseMsg( "[TeamBalance] Player "..ply:Nick().." was swapped by team balance." )
-					
-					for _, listener in ipairs(player.GetAll()) do
-						if listener == ply then
-							listener:PHXChatInfo("NOTICE", "CHAT_SWAPBALANCEYOU")
-						else
-							listener:PHXChatInfo("NOTICE", "CHAT_SWAPBALANCE", ply:Name(), PHX:TranslateName( id, listener ))
-						end
+				-- base_phx's version breaks here and this override dropped it.
+				-- Without it a nil pick keeps the `while` spinning forever.
+				if !IsValid( ply ) then break end
+
+				if !bDontKillPlayer then ply:Kill() end
+				-- :SetTeam() bug where ply.PHXHasLoadout still true, OnPreRoundRestart will handles it.
+				ply:SetTeam( id )
+				PHX:VerboseMsg( "[TeamBalance] Player "..ply:Nick().." was swapped by team balance." )
+
+				for _, listener in ipairs(player.GetAll()) do
+					if listener == ply then
+						listener:PHXChatInfo("NOTICE", "CHAT_SWAPBALANCEYOU")
+					else
+						listener:PHXChatInfo("NOTICE", "CHAT_SWAPBALANCE", ply:Name(), PHX:TranslateName( id, listener ))
 					end
-					
 				end
+
 			end
 		end
 	end

@@ -69,46 +69,42 @@ local function SpawnItem( cls, pos, ang )
 end
 
 function ENT:CreateBall( entToSpawn, amt, targEnt, pos, ang )
-    if SERVER then
+	if SERVER and amt > 0 then
 	
-		if amt > 0 then
-		
-			if entToSpawn == "ph_ultpointball" then
-				print(self.MsgPrefix .. "Sorry, the entity " .. entToSpawn .. " is unavailable yet!")
+		if entToSpawn == "ph_ultpointball" then
+			print(self.MsgPrefix .. "Sorry, the entity " .. entToSpawn .. " is unavailable yet!")
+			return
+		end
+
+		-- Don't spawn entity nearby 16-units if they're exist in that radius.
+		local findEnt = ents.FindInSphere( pos, 16 )
+		for _,v in pairs(findEnt) do
+			if IsValid(v) and v:GetClass() == entToSpawn then
+				MsgC(Color(240,72,86), self.MsgPrefix .. "I was trying to spawn item but I Found item(s) " .. entToSpawn .. " near ".. tostring(v:GetPos())..", Surpressing!\n")
 				return
 			end
-		
-			-- Don't spawn entity nearby 16-units if they're exist in that radius.
-			local findEnt = ents.FindInSphere( pos, 16 )
-			for _,v in pairs(findEnt) do
-				if IsValid(v) and v:GetClass() == entToSpawn then
-					MsgC(Color(240,72,86), self.MsgPrefix .. "I was trying to spawn item but I Found item(s) " .. entToSpawn .. " near ".. tostring(v:GetPos())..", Surpressing!\n")
-					return
-				end
-			end
-		
-			-- Only spawn 1 devil crystal, ignore the ammount.
-			if amt > 1 and entToSpawn == "ph_devilball" then 
-				MsgC(Color(240,72,86), self.MsgPrefix .. "Devil Crystal must be spawned with only 1 amount! (Amount KV: "..amt.." !!)\n")
-				amt = 1
-			end
-			
-			if not self:GetSilent() then
-				local targ = self
-				if (targEnt) and IsValid(targEnt) then targ = targEnt end
-				targ:EmitSound( Sound("WeaponDissolve.Dissolve") )
-			end
-			
-			for i=1,amt do
-				SpawnItem( entToSpawn, pos, ang )
-			end
-			
-			if (self.RemoveAfterSpawn) then
-				timer.Simple(0, function() self:Remove() end)
-			end
 		end
-	
-    end
+
+		-- Only spawn 1 devil crystal, ignore the ammount.
+		if amt > 1 and entToSpawn == "ph_devilball" then
+			MsgC(Color(240,72,86), self.MsgPrefix .. "Devil Crystal must be spawned with only 1 amount! (Amount KV: "..amt.." !!)\n")
+			amt = 1
+		end
+		
+		if not self:GetSilent() then
+			local targ = self
+			if targEnt and IsValid(targEnt) then targ = targEnt end
+			targ:EmitSound( Sound("WeaponDissolve.Dissolve") )
+		end
+		
+		for i=1,amt do
+			SpawnItem( entToSpawn, pos, ang )
+		end
+
+		if (self.RemoveAfterSpawn) then
+			timer.Simple(0, function() self:Remove() end)
+		end
+	end
 end
 
 function ENT:makeEntity()

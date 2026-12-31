@@ -26,7 +26,7 @@ end
 derma.DefineControl( "ScoreboardHeader", "", PANEL, "Panel" )
 
 
-local PANEL = {}
+PANEL = {}
 
 
 AccessorFunc( PANEL, "m_bHorizontal", "Horizontal" )
@@ -135,7 +135,7 @@ function PANEL:Layout4By4( y )
 	c:SetPos( self.m_iPadding, height )
 	d:SetPos( c:GetPos() + c:GetWide() + self.m_iPadding, height )
 	
-	local height = d:GetTall() + d.y
+	height = d:GetTall() + d.y
 	height = math.max( c:GetTall() + c.y, height )
 	height = height + self.m_iPadding * 2
 	

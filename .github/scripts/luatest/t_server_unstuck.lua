@@ -23,7 +23,7 @@ local function spawnAt(x, y, z) local p = Vector(x, y, z); return { __valid = tr
 
 local function mkProp(opts)
   opts = opts or {}
-  local p = S.Player{ team = TEAM_PROPS, onground = (opts.onground ~= false) }
+  local p = S.Player{ team = TEAM_PROPS, onground = opts.onground ~= false }
   p.ph_prop = { __valid = true, GetPropSize = function() return 16, 16, 32 end }
   p._pos = opts.pos or Vector(500, 500, 64)
   S.players = { p }

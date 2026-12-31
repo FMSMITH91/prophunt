@@ -93,7 +93,7 @@ local function ClearBlindedHuntersList()
 			-- a delay to prevent weapons spawn twice
 			-- Alive: StartLoadOut gives a dead hunter nothing, and marking him
 			-- armed anyway left him unarmed if he was respawned later on.
-			if IsValid(ply) and ply:Alive() and !(ply.PHXHasLoadout) and GAMEMODE:InRound() and !PHX:IsBlindStatus() and (ply._LoadOutUnblind) then 
+			if IsValid(ply) and ply:Alive() and !ply.PHXHasLoadout and GAMEMODE:InRound() and !PHX:IsBlindStatus() and ply._LoadOutUnblind then
 				PHX:VerboseMsg('[Loadout] Spawning late weapon loadouts (possibly player was respawned manually or during blind time)')
 				ply._LoadOutUnblind( ply )
 				ply.PHXHasLoadout = true
@@ -394,9 +394,8 @@ function GM:PlayerShouldTakeDamage(ply, attacker)
 	if ( GAMEMODE.NoPlayerSelfDamage and IsValid( attacker ) and attacker:IsPlayer() and ply == attacker ) then return false end
 	if ( GAMEMODE.NoPlayerDamage ) then return false end
 	
-	if ( GAMEMODE.NoPlayerTeamDamage and IsValid( attacker ) and attacker:IsPlayer() ) then
-		if ( attacker.Team and ply:Team() == attacker:Team() and ply ~= attacker ) then return false end
-	end
+	if GAMEMODE.NoPlayerTeamDamage and IsValid( attacker ) and attacker:IsPlayer() and
+		attacker.Team and ply:Team() == attacker:Team() and ply ~= attacker then return false end
 	
 	-- Allow props damage to hunters
 	if GAMEMODE:InRound() and ply:Team() == TEAM_HUNTERS and (IsValid(attacker) and attacker:IsPlayer() and attacker:Team() == TEAM_PROPS) then
@@ -523,17 +522,17 @@ local function AutoRespawnCheck( ply, bWasDeadOrSuicide )
 		if CurTime() < phx_blind_unlocktime then --Remaining blindfold percentage time
 			local dospawn=false
 			if bWasDeadOrSuicide then
-				if (ply._Team2TeamDisabledSuicide) and !ply._joinCameFrom then
+				if ply._Team2TeamDisabledSuicide and !ply._joinCameFrom then
 					ply._Team2TeamDisabledSuicide = nil
 				elseif !ply._joinCameFrom then
 					dospawn=true;
 				end
 			end
-			if SpecChange and (ply._joinCameFrom) and ply._joinCameFrom == TEAM_SPECTATOR then dospawn=true; end
+			if SpecChange and ply._joinCameFrom and ply._joinCameFrom == TEAM_SPECTATOR then dospawn=true; end
 			if TeamChange then
-				if (ply._joinCameFrom) and ply._joinCameFrom == TEAM_HUNTERS and ply:Team() == TEAM_PROPS then
+				if ply._joinCameFrom and ply._joinCameFrom == TEAM_HUNTERS and ply:Team() == TEAM_PROPS then
 					dospawn = true
-				elseif (ply._joinCameFrom) and ply._joinCameFrom == TEAM_PROPS and ply:Team() == TEAM_HUNTERS then
+				elseif ply._joinCameFrom and ply._joinCameFrom == TEAM_PROPS and ply:Team() == TEAM_HUNTERS then
 					dospawn = true
 				end
 			end
@@ -610,13 +609,11 @@ hook.Add("PlayerChangedTeam", "changeteam", function(ply, old, new)
 	if !GAMEMODE:InRound() then return end
 
 	local time = 0.5
-	if FromSpectator then
-		if (old == TEAM_SPECTATOR and new == TEAM_HUNTERS) or (old == TEAM_SPECTATOR and new == TEAM_PROPS) then
-			ply._joinCameFrom = TEAM_SPECTATOR
-			timer.Simple(time, function()
-				if IsValid(ply) and GAMEMODE:InRound() then AutoRespawnCheck(ply) end
-			end)
-		end
+	if FromSpectator and ((old == TEAM_SPECTATOR and new == TEAM_HUNTERS) or (old == TEAM_SPECTATOR and new == TEAM_PROPS)) then
+		ply._joinCameFrom = TEAM_SPECTATOR
+		timer.Simple(time, function()
+			if IsValid(ply) and GAMEMODE:InRound() then AutoRespawnCheck(ply) end
+		end)
 	end
 
 	if FromTeamToTeam then
@@ -1063,8 +1060,8 @@ hook.Add("PlayerInitialSpawn", "PHX.SetupInitData", function(ply)
 	end)
     
     -- Low chance of being unreliable: Send/Update admin data info
-    hook.Add( "SetupMove", ply, function( self, ply, _, cmd )
-		if self == ply and not cmd:IsForced() then
+    hook.Add( "SetupMove", ply, function( self, mover, _, cmd )
+		if self == mover and not cmd:IsForced() then
 			hook.Run( "PHX.PlayerFullLoad", self ) -- it behave like think but predicted. do not use here.
 			hook.Remove( "SetupMove", self )
             sendGroupInfo( self ) -- if this not being sent properly, use -> timer.Simple(0, function() sendGroupInfo( self ) end)
@@ -1316,17 +1313,15 @@ end
 
 -- Bonus Drop. Only works on prop_* entities apparently.
 hook.Add("PropBreak", "Props_OnBreak_WithDrops", function( ply, ent )
-    if PHX:GetCVar( "ph_enable_lucky_balls" ) and GAMEMODE:InRound() then
-		if IsValid(ent) then
-			local pos = ent:GetPos()
-			if math.random() < 0.08 then -- 8%
-				local lb = ents.Create("ph_luckyball")
-				if !IsValid(lb) then return end -- entity limit
+	if PHX:GetCVar( "ph_enable_lucky_balls" ) and GAMEMODE:InRound() and IsValid(ent) then
+		local pos = ent:GetPos()
+		if math.random() < 0.08 then -- 8%
+			local lb = ents.Create("ph_luckyball")
+			if !IsValid(lb) then return end -- entity limit
                 lb:SetPos(Vector(pos.x, pos.y, pos.z + 32))
                 lb:SetAngles(Angle(0,0,0))
                 lb:SetColor(Color(math.Round(math.random(0,255)),math.Round(math.random(0,255)),math.Round(math.random(0,255)),255))
                 lb:Spawn()
-			end
 		end
 	end
 end)
@@ -1458,18 +1453,16 @@ hook.Add("KeyPress", "PlayerPressedKey", function( pl, key )
 			trace.filter = filter
 			
 			local trace2 = util.TraceLine(trace) 
-			if trace2.Entity && trace2.Entity:IsValid() && PHX:IsUsablePropEntity(trace2.Entity:GetClass()) then
-				if pl:GetVar("UseTime",0) <= CurTime() then
-					if !pl:IsHoldingEntity() then
-						local hmx,hmy,hz = trace2.Entity:GetPropSize()
-						if PHX:GetCVar( "ph_check_for_rooms" ) && !pl:CheckHull(hmx, hmy, hz) then
-							pl:PHXChatInfo("WARNING", "CHAT_PROP_NO_ROOM")
-						else
-							GAMEMODE:PlayerExchangeProp(pl, trace2.Entity)
-						end
+			if trace2.Entity && trace2.Entity:IsValid() && PHX:IsUsablePropEntity(trace2.Entity:GetClass()) && pl:GetVar("UseTime",0) <= CurTime() then
+				if !pl:IsHoldingEntity() then
+					local hmx,hmy,hz = trace2.Entity:GetPropSize()
+					if PHX:GetCVar( "ph_check_for_rooms" ) && !pl:CheckHull(hmx, hmy, hz) then
+						pl:PHXChatInfo("WARNING", "CHAT_PROP_NO_ROOM")
+					else
+						GAMEMODE:PlayerExchangeProp(pl, trace2.Entity)
 					end
-					pl:SetVar("UseTime",CurTime()+1)
 				end
+				pl:SetVar("UseTime",CurTime()+1)
 			end
 		end
 	end
@@ -1499,11 +1492,11 @@ function PHX:PlayTaunt( pl, sndTaunt, bIsPitchEnabled, iPitchLevel, bIsRandomize
 		local cvSndLevel = SNDLVL_TAUNT_CHOICE[PHX:GetCVar( "ph_taunt_soundlevel" )]
 		local cvStopSound = PHX:GetCVar( "ph_overlap_taunt" )
 
-		if (not cvStopSound and (pl.last_taunt)) then
+		if (not cvStopSound and pl.last_taunt) then
 			pl:StopSound( pl.last_taunt )
 		end
 		
-		if isbool(sndTaunt) and (sndTaunt) then
+		if isbool(sndTaunt) and sndTaunt then
 			if (TAUNT_FALLBACK) then
 				taunt = "vo/coast/odessa/male01/nlo_cheer0"..math.random(1,4)..".wav"
 			else

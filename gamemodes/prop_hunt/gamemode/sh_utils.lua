@@ -81,7 +81,7 @@ local function ForceEND( calling_ply )
     -- re-checked PH:X's own staff groups and refused a ULX group granted
     -- phforceend, so run it as the server console. That console is only trusted
     -- on a dedicated server; listen-server players still run it as themselves.
-    if (calling_ply) and IsValid(calling_ply) and !game.IsDedicated() then
+    if calling_ply and IsValid(calling_ply) and !game.IsDedicated() then
         calling_ply:ConCommand("ph_force_end_round")
     else
         print("Forcing End Round...")

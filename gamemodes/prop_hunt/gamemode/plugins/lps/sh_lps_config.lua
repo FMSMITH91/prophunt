@@ -4,7 +4,7 @@ function PHX.LPS:GetHexColor( color, convar, isRainbow, alpha )
     if alpha == nil then alpha = 255 end
     
     local ref = "[LPS WARNING] Convar `%s`%s is not a valid hex code, using default color: %s"
-    local text = string.format(ref, convar, (isRainbow and " is not \"rainbow\" or" or ""), "Default Color!")
+    local text = string.format(ref, convar, isRainbow and " is not \"rainbow\" or" or "", "Default Color!")
     local col = { R = 255, G = 255, B = 255 }   -- init/fallback color.
     
     if (not util.IsHexColor(color)) then print(text); return col end;
@@ -437,16 +437,14 @@ PHX.LPS.WEAPON_NEW = {
             local tr = ply:LPSCreatePropTrace()
             ply:LagCompensation(false)
             
-            if SERVER then
-                -- 'and' binds tighter than 'or', so without the outer parentheses
-                -- the IsPlayer branch was evaluated with no IsValid guard at all
-                -- and threw on a NULL trace entity.
-                if IsValid(tr.Entity) and
+            -- 'and' binds tighter than 'or', so without the outer parentheses
+            -- the IsPlayer branch was evaluated with no IsValid guard at all
+            -- and threw on a NULL trace entity.
+            if SERVER and IsValid(tr.Entity) and
                     ( SafeEntityToDamage[tr.Entity:GetClass()] or
                       (tr.Entity:IsPlayer() and tr.Entity:Team() == TEAM_HUNTERS and tr.Entity:Alive()) ) then
-                    
-                    LaserDoDamage(tr.Entity, tr.HitPos, Damage, ply, WepEnt )
-                end
+
+                LaserDoDamage(tr.Entity, tr.HitPos, Damage, ply, WepEnt )
             end
             
             local M = EffectData()
@@ -540,11 +538,9 @@ hook.Add("PlayerTick", "LPS.LaserSoundControl", function( ply, mv )
           
         else
         
-            if ply == LocalPlayer() and (!ply:LPSFiringStatus() or !ply:LPSCheckEntityCanShoot()) then
-                if ply:GetNWBool("LPS.LaserSoundPlayed",false) then
-                    ply:SetNWBool("LPS.LaserSoundPlayed",false)
-                    ply:StopSound("PHX.WeaponLaser.Loop")
-                end
+            if ply == LocalPlayer() and (!ply:LPSFiringStatus() or !ply:LPSCheckEntityCanShoot()) and ply:GetNWBool("LPS.LaserSoundPlayed",false) then
+                ply:SetNWBool("LPS.LaserSoundPlayed",false)
+                ply:StopSound("PHX.WeaponLaser.Loop")
             end
             
         end
@@ -586,7 +582,7 @@ hook.Add("Initialize", "LPS.Init_or_ExternalWeaponEntry", function()
     for name,data in pairs(list.Get("LPS.XCustomWeapon")) do
         if (!data or data == nil) or (istable(data) and table.IsEmpty(data)) then
             PHX:VerboseMsg("[LPS] Weapon data entry of [".. name .."] is empty! Skipping...")
-		elseif (PHX.LPS.WEAPON_NEW[name]) ~= nil then
+		elseif PHX.LPS.WEAPON_NEW[name] ~= nil then
 			PHX:VerboseMsg("[LPS] Found Duplication of Weapon data entry: [".. name .."], Rejecting!")
         else
             PHX:VerboseMsg("[LPS] Adding custom weapon entry of: " .. name)

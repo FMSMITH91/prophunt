@@ -156,10 +156,8 @@ PHX.CVARUseAbleEnts = {
 PHX.USABLE_PROP_ENTITIES = PHX.USABLE_PROP_ENTITIES or PHX.CVARUseAbleEnts[1]
 
 function PHX:IsUsablePropEntity( entClass )
-	if entClass and entClass ~= nil then
-		if self.USABLE_PROP_ENTITIES[entClass] then
-			return true
-		end
+	if entClass and entClass ~= nil and self.USABLE_PROP_ENTITIES[entClass] then
+		return true
 	end
 	return false
 end
@@ -475,7 +473,7 @@ function PHX:ManageTaunt( category, tauntData )
 					-- this team's table can be missing; it is created on first add.
 					local teamTaunts = self.TAUNTS[category][i]
 					-- Double Check, if somehow found any duplicates
-					if ( teamTaunts and teamTaunts[name] ) or ( self.CachedTaunts[i][name] ) then
+					if ( teamTaunts and teamTaunts[name] ) or self.CachedTaunts[i][name] then
 						self:VerboseMsg(string.format("[Taunts] Skipping taunt NAME '%s' (Cat: %s) because it exist in Taunt Table & Cache.", name,category))
 					elseif ( teamTaunts and table.HasValue( teamTaunts, path ) ) and (table.HasValue( self.CachedTaunts[i], path )) then
 						self:VerboseMsg(string.format("[Taunts] Skipping taunt PATH '%s' (Cat: %s, path: %s) because it exist in Taunt Table & Cache.", name,category,path))
@@ -860,10 +858,8 @@ hook.Add("Initialize", "PHX.InitializeTaunts", InitializeConfig)
 
 --TODO: FIX ME
 hook.Add("InitPostEntity", "PHX.SetDefaultTaunt", function()
-	if not PHX:QCVar( "ph_include_default_taunt" ) then
-		if table.IsEmpty(PHX.TAUNTS) then 
-			TAUNT_FALLBACK = true; // this may gets overriden from sh_tauntscanner.lua@256 if there are no PHX.CustomTaunts present.
-		end
+	if not PHX:QCVar( "ph_include_default_taunt" ) and table.IsEmpty(PHX.TAUNTS) then
+		TAUNT_FALLBACK = true; // this may gets overriden from sh_tauntscanner.lua@256 if there are no PHX.CustomTaunts present.
 	end
 end)
 --TODO: FIX ME

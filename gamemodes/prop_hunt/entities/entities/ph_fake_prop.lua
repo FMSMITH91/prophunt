@@ -52,7 +52,7 @@ function ENT:Initialize()
 				self:SetPos( self:GetPos() - Vector(0,0,self:OBBMins().z) )
 			elseif ModelCondition == 2 then
 				local mdl = self:GetOverrideModel()
-				if (mdl) and mdl ~= nil and mdl ~= "" then
+				if mdl and mdl ~= nil and mdl ~= "" then
 					self:SetModel( mdl )
 				end
 			end

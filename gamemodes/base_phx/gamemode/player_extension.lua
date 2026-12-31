@@ -24,16 +24,16 @@ function meta:GetPlayerClass()
 
 	// Class that has been set using SetClass
 	local ClassName = self:GetPlayerClassName()
-	local c = player_class.Get( ClassName )
-	if ( c ) then return c end
+	local class = player_class.Get( ClassName )
+	if ( class ) then return class end
 	
 	// Class based on their Team
-	local c = player_class.Get( self:Team() )
-	if ( c ) then return c end	
+	class = player_class.Get( self:Team() )
+	if ( class ) then return class end
 	
 	// If all else fails, use the default
-	local c = player_class.Get( "Default" )
-	if ( c ) then return c end	
+	class = player_class.Get( "Default" )
+	if ( class ) then return class end
 
 end
 

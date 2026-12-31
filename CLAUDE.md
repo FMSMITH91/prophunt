@@ -7,7 +7,7 @@ Priority: rules marked **Critical** break the game for players if ignored; the r
 ## Commands
 
 - `tools/dev-setup.sh` - installs CI-pinned glualint to ~/.local/bin and GMod API defs to `.luals/` (needed by .luarc.json)
-- `glualint --config glualint.json lint <path>` - same check as CI; only `[Error]` fails (~160 existing warnings are accepted)
+- `glualint --config glualint.json lint <path>` - same check as CI; only `[Error]` fails, but the code has no warnings, so fix any new one
 - `.github/scripts/luatest/run.sh` - behaviour tests: runs shipped functions under a stubbed GMod in LuaJIT
 - `python3 .github/scripts/check_langs.py` / `check_net_receivers.py` - translation and net.Receive sender checks
 

@@ -16,7 +16,7 @@ local function press(mode, lastTaunt, opts)
   opts = opts or {}
   S.cvars["ph_custom_taunt_mode"].v = tostring(mode)
   S.taunts = {}
-  local p = S.Player{ team = opts.team or TEAM_PROPS, alive = (opts.alive ~= false),
+  local p = S.Player{ team = opts.team or TEAM_PROPS, alive = opts.alive ~= false,
                       info = { ph_default_taunt_key = F3 }, vars = { LastTauntTime = lastTaunt } }
   S.players = { p }
   S.fire("PlayerButtonDown", p, opts.key or F3)
@@ -24,19 +24,19 @@ local function press(mode, lastTaunt, opts)
 end
 
 -- mode 2 is the default and must keep behaving exactly as it does today
-check("mode 2, taunted 0.5s ago -> blocked", (press(2, 999.5)), 0)
-check("mode 2, taunted 10s ago  -> taunts", (press(2, 990)), 1)
-check("mode 2, never taunted    -> taunts", (press(2, 0)), 1)
+check("mode 2, taunted 0.5s ago -> blocked", press(2, 999.5), 0)
+check("mode 2, taunted 10s ago  -> taunts", press(2, 990), 1)
+check("mode 2, never taunted    -> taunts", press(2, 0), 1)
 -- mode 0 used to short-circuit the cooldown entirely (`and` binds before `or`)
-check("mode 0, taunted 0.5s ago -> blocked", (press(0, 999.5)), 0)
-check("mode 0, taunted 10s ago  -> taunts", (press(0, 990)), 1)
+check("mode 0, taunted 0.5s ago -> blocked", press(0, 999.5), 0)
+check("mode 0, taunted 10s ago  -> taunts", press(0, 990), 1)
 local n1, p1 = press(1, 990)
 check("mode 1 -> no taunt", n1, 0)
 check("mode 1 -> opens the menu", p1.concmds[1], "ph_showtaunts")
-check("wrong key -> no taunt", (press(2, 0, { key = 99 })), 0)
-check("dead player -> no taunt", (press(2, 0, { alive = false })), 0)
-check("spectator -> no taunt", (press(2, 0, { team = TEAM_SPECTATOR })), 0)
-check("hunter, cooldown clear -> taunts", (press(2, 990, { team = TEAM_HUNTERS })), 1)
+check("wrong key -> no taunt", press(2, 0, { key = 99 }), 0)
+check("dead player -> no taunt", press(2, 0, { alive = false }), 0)
+check("spectator -> no taunt", press(2, 0, { team = TEAM_SPECTATOR }), 0)
+check("hunter, cooldown clear -> taunts", press(2, 990, { team = TEAM_HUNTERS }), 1)
 
 print("\n== CL2SV_PlayThisTaunt: dead players must not taunt ==")
 loadblocks("sv_tauntmgr.lua",
@@ -53,7 +53,7 @@ local function sendTaunt(opts)
   opts = opts or {}
   S.taunts = {}
   local tm = opts.team or TEAM_PROPS
-  local p = S.Player{ team = tm, alive = (opts.alive ~= false), vars = { CLastTauntTime = opts.last or 0 } }
+  local p = S.Player{ team = tm, alive = opts.alive ~= false, vars = { CLastTauntTime = opts.last or 0 } }
   local nm, pa = "A", "taunts/props/a.wav"
   if tm == TEAM_HUNTERS then nm, pa = "H", "taunts/hunters/h.wav" end
   S.net.readq = { nm, pa, opts.fake or false }

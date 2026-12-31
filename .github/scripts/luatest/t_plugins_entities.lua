@@ -467,7 +467,7 @@ check("no target: spawned on the spawner (normal play)", balls()[1] and tostring
 
 print("\n== entity limit and bad map keyvalues ==")
 local realCreate = ents.Create
-local function atLimit(fn) ents.Create = function() return NULL end; local r = attempt(fn); ents.Create = realCreate; return r end
+local function atLimit(fn) ents.Create = function() return NULL end; local res = attempt(fn); ents.Create = realCreate; return res end
 local c3 = newEnt("ph_devilball", DEVIL)
 check("devil crystal at the entity limit: Initialize runs without error", atLimit(function() c3:Initialize() end), "ok")
 check("  ... and still starts its spark timer", timer.Exists("DoTeslaSpark-" .. c3:EntIndex()), true)

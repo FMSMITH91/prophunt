@@ -384,7 +384,7 @@ vgui.Register( "PHXMapVoteCard", PANEL, "Panel" )
 /*---------------------------------------------------------
 	PHXMapVote - the vote screen
 ---------------------------------------------------------*/
-local PANEL = {}
+PANEL = {}
 
 function PANEL:Init()
 

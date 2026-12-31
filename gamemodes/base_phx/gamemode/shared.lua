@@ -223,8 +223,8 @@ function GM:CalcView( ply, origin, angles, fov )
 		local func = wep.GetViewModelPosition
 		if ( func ) then view.vm_origin,  view.vm_angles = func( wep, origin*1, angles*1 ) end
 		
-		local func = wep.CalcView
-		if ( func ) then view.origin, view.angles, view.fov = func( wep, ply, origin*1, angles*1, fov ) end
+		local calcView = wep.CalcView
+		if ( calcView ) then view.origin, view.angles, view.fov = calcView( wep, ply, origin*1, angles*1, fov ) end
 	
 	end
 

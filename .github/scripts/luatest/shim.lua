@@ -165,7 +165,7 @@ http = { Fetch = function(url) table.insert(S.http.calls, url) end }
 
 S.players = {}
 team = {}
-function team.GetPlayers(id) local r = {} for _, p in ipairs(S.players) do if p:Team() == id then r[#r + 1] = p end end return r end
+function team.GetPlayers(id) local t = {} for _, p in ipairs(S.players) do if p:Team() == id then t[#t + 1] = p end end return t end
 function team.NumPlayers(id) return #team.GetPlayers(id) end
 function team.GetName(id) return ({ [1] = "Hunters", [2] = "Props" })[id] or ("team" .. tostring(id)) end
 function team.GetColor() return { r = 255, g = 255, b = 255 } end
@@ -279,11 +279,11 @@ end
 -- does, instead of appending a second callback.
 cvars = { AddChangeCallback = function(n, fn, id)
   S.cvarcb[n] = S.cvarcb[n] or {}
-  local list = S.cvarcb[n]
-  for _, e in ipairs(list) do
+  local cbs = S.cvarcb[n]
+  for _, e in ipairs(cbs) do
     if id and e.id == id then e.fn = fn; return end
   end
-  list[#list + 1] = { id = id, fn = fn }
+  cbs[#cbs + 1] = { id = id, fn = fn }
 end }
 function S.fireCvar(n, old, new)
   if not S.cvarcb[n] then return end
@@ -435,9 +435,9 @@ function S.Player(t)
   t = t or {}
   lastUserID = lastUserID + 1
   local p = setmetatable({
-    _team = t.team or TEAM_PROPS, _alive = (t.alive ~= false), _name = t.name or "TestPly",
+    _team = t.team or TEAM_PROPS, _alive = t.alive ~= false, _name = t.name or "TestPly",
     _sid = t.sid or "STEAM_0:0:1", _uid = t.uid or lastUserID, _staff = t.staff or false, _bot = t.bot,
-    _onground = (t.onground ~= false), _pos = Vector(0, 0, 0),
+    _onground = t.onground ~= false, _pos = Vector(0, 0, 0),
     _vars = t.vars or {}, _info = t.info or {}, _nw = {}, _walk = t.walk,
     _idx = t.idx, chat = {}, sounds = {}, concmds = {}, weapons = {}, lua = {},
   }, PlyMeta)

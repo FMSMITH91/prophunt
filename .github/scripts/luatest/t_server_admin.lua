@@ -138,12 +138,12 @@ end
 -- ph_team_balance_classic 0, ph_huntercount 4 set for a full server, 3 playing now
 S.playing = 3
 local panel, slider = build("ph_huntercount", "4", HUNTERCOUNT[2])
-check("huntercount: opening the tab sends nothing", (sliderSends()), 0)
+check("huntercount: opening the tab sends nothing", sliderSends(), 0)
 for _ = 1, 100 do panel.Think() end
-check("huntercount: 100 frames with the tab open send nothing", (sliderSends()), 0)
+check("huntercount: 100 frames with the tab open send nothing", sliderSends(), 0)
 check("huntercount: shows the live value, not a clamped one", slider:GetValue(), 4)
 S.playing = 8; panel.Think(); S.playing = 2; panel.Think()
-check("huntercount: players joining/leaving send nothing", (sliderSends()), 0)
+check("huntercount: players joining/leaving send nothing", sliderSends(), 0)
 slider.editing = true; slider:SetValue(1); slider.editing = false
 local n, vals = sliderSends()
 check("huntercount: the admin drags to 1 -> sent", n > 0, true)
@@ -152,7 +152,7 @@ check("huntercount: ... and nothing else", vals[#vals], 1)
 S.cvars["ph_huntercount"].v = "1"                          -- the server applied it
 S.net.sent = {}
 slider.editing = true; slider:ValueChanged(1); slider.editing = false
-check("huntercount: the same value again -> not resent", (sliderSends()), 0)
+check("huntercount: the same value again -> not resent", sliderSends(), 0)
 slider.editing = true; slider:SetValue(2); slider.editing = false
 n, vals = sliderSends()
 check("huntercount: a new drag after that is sent", vals[1], 2)
@@ -160,7 +160,7 @@ check("huntercount: a new drag after that is sent", vals[1], 2)
 -- an ordinary slider keeps working
 panel, slider = build("ph_unstuck_waittime", "5", function() return 5, 15 end)
 for _ = 1, 10 do panel.Think() end
-check("waittime: opening + frames send nothing", (sliderSends()), 0)
+check("waittime: opening + frames send nothing", sliderSends(), 0)
 slider.editing = true; slider:SetValue(10); slider.editing = false
 n, vals = sliderSends()
 check("waittime: the admin drags to 10 -> sent", vals[1], 10)
@@ -183,7 +183,7 @@ local drag
 for _, w in ipairs(created) do if w.IsEditing then drag = w end end
 S.net.sent = {}
 for v = 301, 400 do drag.val = v; drag:OnValueChanged(v) end
-check("100 drag steps: nothing sent yet", (sliderSends()), 0)
+check("100 drag steps: nothing sent yet", sliderSends(), 0)
 S.pump(1)
 n, vals = sliderSends()
 check("  ... one message once the drag settles", n, 1)

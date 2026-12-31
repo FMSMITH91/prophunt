@@ -46,7 +46,7 @@ function Player:TraceLineFromPlayer(endpos, usehull)
 	
 	local traceResult = util.TraceLine(trace)
 	
-	if (usehull) and IsValid(self.ph_prop) then
+	if usehull and IsValid(self.ph_prop) then
 		trace.mins = self.ph_prop:OBBMins()
 		trace.maxs = self.ph_prop:OBBMaxs()
 	

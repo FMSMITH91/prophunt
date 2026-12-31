@@ -101,7 +101,7 @@ function CLASS:OnSpawn(pl)
 		pl.TimerBlindID = TimerID
 		pl:Blind(true)
 		if !pl._LoadOutUnblind then
-			pl._LoadOutUnblind = function( pl ) self:StartLoadOut( pl ) end
+			pl._LoadOutUnblind = function( hunter ) self:StartLoadOut( hunter ) end
 		end
 		-- Nothing cancels this one, so check he is still this blinded hunter: a
 		-- player respawned as a prop within the second was Locked for the round.

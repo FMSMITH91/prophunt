@@ -33,23 +33,23 @@ function PANEL:AddEntityText( txt )
 	
 	if ( type( txt ) == "Player" ) then 
 	
-		self:AddText( txt:Nick(), GAMEMODE:GetTeamColor( txt ) )
+		self:AddLabel( txt:Nick(), GAMEMODE:GetTeamColor( txt ) )
 		if ( txt == LocalPlayer() ) then self.m_bHighlight = true end
 		
 		return true
 		
 	end
 
-	-- Numbers, booleans and the like have no IsValid; let AddText print them.
+	-- Numbers, booleans and the like have no IsValid; let AddLabel print them.
 	if ( !isentity( txt ) ) then return false end
 
 	if( txt:IsValid() ) then
-		self:AddText( txt:GetClass(), GAMEMODE.DeathNoticeDefaultColor )	
+		self:AddLabel( txt:GetClass(), GAMEMODE.DeathNoticeDefaultColor )
 	else
-		self:AddText( tostring( txt ) )	
+		self:AddLabel( tostring( txt ) )
 	end
 
-	-- Handled: without this AddText added a second label for the same entity.
+	-- Handled: without this AddLabel added a second label for the same entity.
 	return true
 
 end
@@ -61,11 +61,11 @@ function PANEL:AddItem( item )
 	
 end
 
-function PANEL:AddText( txt, color )
+function PANEL:AddLabel( txt, color )
 
 	if ( self:AddEntityText( txt ) ) then return end
 	
-	local txt = tostring( txt )
+	txt = tostring( txt )
 	
 	local lbl = vgui.Create( "DLabel", self )
 	
@@ -83,6 +83,9 @@ function PANEL:AddText( txt, color )
 
 end
 
+-- The old name, for add-ons that call it.
+PANEL.AddText = PANEL.AddLabel
+
 function PANEL:AddIcon( txt )
 
 	if ( killicon.Exists( txt ) ) then
@@ -95,7 +98,7 @@ function PANEL:AddIcon( txt )
 	
 	else
 	
-		self:AddText( PHX:FTranslate("HUD_KILLED") or "killed" )
+		self:AddLabel( PHX:FTranslate("HUD_KILLED") or "killed" )
 	
 	end
 	

@@ -18,7 +18,7 @@ local notice
 vgui = { Create = function(cls)
   assert(cls == "GameNotice", "unexpected vgui.Create " .. tostring(cls))
   notice = { __valid = true, parts = {}, m_bHighlight = false }
-  notice["AddText"] = function(self, t) self.parts[#self.parts + 1] = tostring(t) end
+  notice["AddLabel"] = function(self, t) self.parts[#self.parts + 1] = tostring(t) end
   function notice:AddIcon(i) self.parts[#self.parts + 1] = "[" .. tostring(i) .. "]" end
   function notice:Remove() self.__valid = false end   -- PushNotice trims old ones
   return notice
@@ -107,7 +107,7 @@ local type = function(v) local mt = getmetatable(v) if mt and mt.__type then ret
 function isentity(v) local t = type(v) return t == "Entity" or t == "Player" end
 local PANEL = {}
 ]] .. extractAll("gamemodes/base_phx/gamemode/vgui/vgui_gamenotice.lua", {
-  [[^function PANEL:AddEntityText]], [[^function PANEL:AddItem]], [[^function PANEL:AddText]] })
+  [[^function PANEL:AddEntityText]], [[^function PANEL:AddItem]], [[^function PANEL:AddLabel]], [[^PANEL\.AddText = ]] })
   .. "\nreturn PANEL", "vgui_gamenotice.lua")()
 
 local function Ent(t, valid, cls)
@@ -117,7 +117,7 @@ local function Ent(t, valid, cls)
 end
 local function note(v)
   local p = setmetatable({ Items = {}, InvalidateLayout = noop }, { __index = GameNotice })
-  local ok = attempt(p.AddText, p, v)
+  local ok = attempt(p.AddLabel, p, v)
   labels = {}
   for _, l in ipairs(p.Items) do labels[#labels + 1] = l.text end
   return ok, table.concat(labels, "|"), p
@@ -137,5 +137,6 @@ check("nil prints nothing", txt, "")
 local p
 ok, txt, p = note(Ent("Player", true, "player"))
 check("a player prints their nick", txt, "Nick")
+check("the old AddText name still works for add-ons", GameNotice.AddText ~= nil and GameNotice.AddText == GameNotice.AddLabel, true)
 
 report()
