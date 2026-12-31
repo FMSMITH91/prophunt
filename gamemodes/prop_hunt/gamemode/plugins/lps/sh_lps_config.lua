@@ -23,6 +23,36 @@ function PHX.LPS:GetHexColor( color, convar, isRainbow, alpha )
     
 end
 
+-- How far along dir a point leaves the box mins-maxs, or 0 if it never passes through.
+local function BoxExit( from, dir, mins, maxs )
+    local enter, exit = 0, math.huge
+    for _, axis in ipairs({ "x", "y", "z" }) do
+        local p, d, lo, hi = from[axis], dir[axis], mins[axis], maxs[axis]
+        if d ~= 0 then
+            local t1, t2 = (lo - p) / d, (hi - p) / d
+            enter, exit = math.max( enter, math.min( t1, t2 ) ), math.min( exit, math.max( t1, t2 ) )
+        elseif p < lo or p > hi then
+            return 0
+        end
+    end
+    return (exit >= enter and exit < math.huge) and exit or 0
+end
+
+-- Where a rocket starts: clear of the player's own disguise, which it would explode
+-- on, but on this side of any wall in between.
+local function RocketStart( ply, from, dir )
+    local reach = 8
+    local prop = ply:GetPlayerPropEntity()
+    if IsValid(prop) then
+        reach = reach + BoxExit( from, dir, prop:WorldSpaceAABB() )
+    end
+    if reach == 8 then return from + dir * reach end
+
+    local tr = util.TraceLine({ start = from, endpos = from + dir * (reach + 8), filter = { ply, prop }, mask = MASK_SHOT })
+    if tr.Hit then return tr.HitPos - dir * 8 end
+    return from + dir * reach
+end
+
 -- Laser Variable & Helper. DO NOT MODIFY!!!!
 -- This is intentional for the gameplay design.
 local LASERFIREDELAY = 0.1
@@ -354,7 +384,7 @@ PHX.LPS.WEAPON_NEW = {
             if SERVER then
                 local r = ents.Create("rpg_missile")
                 if (IsValid(r)) then
-                    r:SetPos( ShootPos + Forward * 8 )
+                    r:SetPos( RocketStart( ply, ShootPos, Forward ) )
                     r:SetAngles( ply:EyeAngles() )
                     r:Spawn()
                     r:SetVelocity( Forward * 300 + Vector(0, 0, 128) )

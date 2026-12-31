@@ -149,17 +149,12 @@ function GM:PreRoundStart( iNum )
 	// Likewise for a vote started mid-game (RTV, ulx map_vote, mv_start), where
 	// IsEndOfGame is never set at all. Poll rather than return: a cancelled vote
 	// (mv_stop, ulx unmap_vote) or an empty map list never calls back in here,
-	// so returning stalled the round cycle for good. Once a map has won, stop -
-	// changelevel is seconds away and a round would start under the result.
-	if ( PHX && PHX.MV ) then
-
-		if ( PHX.MV.ChangingMap ) then return end
-
-		if ( PHX.MV.Allow ) then
-			timer.Simple( 1, function() GAMEMODE:PreRoundStart( iNum ) end )
-			return
-		end
-
+	// so returning stalled the round cycle for good. Once a map has won, hold on
+	// too: changelevel is seconds away and a round would start under the result,
+	// but a vote started and stopped in those seconds leaves no changelevel.
+	if ( PHX && PHX.MV && ( PHX.MV.ChangingMap || PHX.MV.Allow ) ) then
+		timer.Simple( 1, function() GAMEMODE:PreRoundStart( iNum ) end )
+		return
 	end
 
 	// Should the game end? GetTimeLimit returns -1 for no limit (ph_game_time 0),

@@ -230,6 +230,17 @@ ME = S.Player{ team = TEAM_PROPS }
 draws = {}
 PHCLIENT_DrawLine(ME, nil, TEAM_PROPS, 100, 24, 24, "ph_cl_decoy_spawn_helper")
 check("indicator, key bound", hasText("Place Decoy [Press 1]"), true)
+-- The server's own trace (Player:PlaceDecoyProp) ignores the player as well.
+do
+  local realTrace, filter = util.TraceLine, nil
+  util.TraceLine = function(t) filter = t.filter; return realTrace(t) end
+  local disguise = { __valid = true }
+  S.entsByClass["ph_prop"] = { disguise }
+  PHCLIENT_DrawLine(ME, nil, TEAM_PROPS, 100, 24, 24, "ph_cl_decoy_spawn_helper")
+  check("indicator trace ignores the player, like the server's", table.HasValue(filter, ME), true)
+  check("  ...and still the disguises", table.HasValue(filter, disguise), true)
+  util.TraceLine, S.entsByClass["ph_prop"] = realTrace, nil
+end
 S.cvars["ph_cl_decoy_spawn_key"].v = "0"
 draws = {}
 check("indicator, key cleared: ok", attempt(PHCLIENT_DrawLine, ME, nil, TEAM_PROPS, 100, 24, 24, "ph_cl_decoy_spawn_helper"), "ok")

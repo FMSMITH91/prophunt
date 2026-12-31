@@ -30,7 +30,8 @@ for t in t_*.lua; do
   status=$?
   # The exit status as well as the output: an interpreter that dies without
   # printing a FAIL line (a crash, an os.exit(1)) must not read as a pass.
-  if [ "$status" -ne 0 ] || echo "$out" | grep -qE "^  FAIL|^${LUA}:|EMPTY (EXTRACT|CHUNK)"; then
+  # And a "passed," line: a file that ends before report() has checked nothing.
+  if [ "$status" -ne 0 ] || ! grep -q "passed," <<< "$out" || grep -qE "^  FAIL|^${LUA}:|EMPTY (EXTRACT|CHUNK)" <<< "$out"; then
     # Indent via parameter expansion rather than sed (ShellCheck SC2001).
     echo "--- $t (exit $status)"; echo "  ${out//$'\n'/$'\n'  }"; rc=1
   else

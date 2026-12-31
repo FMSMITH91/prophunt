@@ -450,21 +450,8 @@ hook.Add("DoPlayerDeath", "HunterFreezeCam", function(ply, attacker, dmginfo)
 		
 		timer.Simple(4.5, function()
 			if ply and IsValid(ply) and !ply:Alive() and ply:GetNWBool("InFreezeCam", false) then
-				local randHunter = {}
-				for _,v in pairs(team.GetPlayers(TEAM_HUNTERS)) do
-					if v:Alive() then
-						table.insert(randHunter, v)
-					end
-				end
-				
 				ply:SetNWBool("InFreezeCam", false)
-				ply:Spectate( OBS_MODE_CHASE )
-				if #randHunter > 0 then
-					local huntPly = randHunter[math.random(1,#randHunter)]
-					ply:SpectateEntity( huntPly )
-				else
-					ply:SpectateEntity( nil )
-				end
+				GAMEMODE:BecomeObserver( ply ) -- follows a living hunter, or roams with none left
 			end
 		end)
 		
@@ -766,6 +753,21 @@ local function IsBannedPropModel( mdl )
 	return false
 end
 
+-- The share of its health a disguise has left, 0-1. A tiny prop's health is rounded up
+-- to 1, so health / max_health there reads as undamaged: use the share it was given
+-- instead, until damage or a heal changes the numbers it was given with.
+local function PropHealthRatio( prop )
+	if prop.hp_ratio && prop.hp_ratio_health == prop.health && prop.hp_ratio_max == prop.max_health then
+		return prop.hp_ratio
+	end
+	return math.Clamp( prop.health / prop.max_health, 0, 1 )
+end
+
+local function SetPropHealth( prop, ratio, health, max_health )
+	prop.health, prop.max_health = health, max_health
+	prop.hp_ratio, prop.hp_ratio_health, prop.hp_ratio_max = ratio, health, max_health
+end
+
 -- The [E] & Mouse Click 1 behaviour is now moved in here!
 function GM:PlayerExchangeProp(pl, ent)
 
@@ -794,12 +796,10 @@ function GM:PlayerExchangeProp(pl, ent)
 			end
         
 			-- Taken before anything below overwrites ph_prop.health (the ragdoll branch needs it).
-			local hp_ratio = pl.ph_prop.health / pl.ph_prop.max_health
+			local hp_ratio = PropHealthRatio(pl.ph_prop)
 			local ent_health = math.Clamp(ent:GetPhysicsObject():GetVolume() / 250, 1, 200)
 			local new_health = math.Clamp(hp_ratio * ent_health, 1, 200)
-			pl.ph_prop.health = new_health
-			
-			pl.ph_prop.max_health = ent_health
+			SetPropHealth(pl.ph_prop, hp_ratio, new_health, ent_health)
 			pl.ph_prop:SetModel(ent:GetModel())
 			pl.ph_prop:SetSkin(ent:GetSkin())
 			pl.ph_prop:SetSolid(SOLID_VPHYSICS)
@@ -868,8 +868,7 @@ function GM:PlayerExchangeProp(pl, ent)
                     pl.ph_prop:SetSolid(SOLID_BBOX)
                     new_health = math.Clamp(math.Round(hp_ratio * 100), 1, 100)
                     pl:SetHealth(new_health)
-                    pl.ph_prop.health 		= new_health
-                    pl.ph_prop.max_health 	= 100
+                    SetPropHealth(pl.ph_prop, hp_ratio, new_health, 100)
                     
                     pl:EnablePropPitchRot( false ) --Do not use Pitch Rotation when prop_ragdoll being used.
                     -- Bug Explanation: Bullet can still goes through if using SOLID_BBOX.

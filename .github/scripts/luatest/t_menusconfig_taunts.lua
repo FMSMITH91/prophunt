@@ -167,6 +167,32 @@ check("tiny list -> arrives intact", decompressed == tiny, true)
 check("exactly at the slice size -> one message", transfer(string.rep("a", 60000)), 1)
 check("  ... intact", decompressed == string.rep("a", 60000), true)
 
+print("\n== a taunt file named like a number keeps its name ==")
+do
+  -- util.JSONToTable as GMod documents it: numeric string keys become numbers
+  -- unless its third argument, ignoreConversions, is true.
+  local function decode(t, keep)
+    if type(t) ~= "table" then return t end
+    local r = {}
+    for k, v in pairs(t) do r[not keep and tonumber(k) or k] = decode(v, keep) end
+    return r
+  end
+  local wireJSON = { Memes = { ["1"] = { ["01"] = "h/01.mp3" }, ["2"] = { ["01"] = "p/01.mp3", Bruh = "p/bruh.wav" } },
+                     ["2024"] = { ["2"] = { New = "p/new.wav" } } }
+  local realJSON, realDecompress = util.JSONToTable, util.PHXQuickDecompress
+  util.JSONToTable = function(_, _, keep) return decode(wireJSON, keep) end
+  loadblocks("sh_utils.lua@decompress",
+    extract("gamemodes/prop_hunt/gamemode/sh_utils.lua", [[^function util\.PHXQuickDecompress]]))
+  managed = {}
+  transfer("x")
+  check("01.mp3 is still called 01", managed.Memes[TEAM_PROPS]["01"], "p/01.mp3")
+  check("  ... for hunters too", managed.Memes[TEAM_HUNTERS]["01"], "h/01.mp3")
+  check("ordinary names are unchanged (normal play)", managed.Memes[TEAM_PROPS].Bruh, "p/bruh.wav")
+  check("a category named 2024 stays text", managed["2024"] and managed["2024"][TEAM_PROPS].New, "p/new.wav")
+  check("other users of the helper still get number keys", util.PHXQuickDecompress("x").Memes[1] ~= nil, true)
+  util.JSONToTable, util.PHXQuickDecompress = realJSON, realDecompress
+end
+
 -- the request is still once per connection
 local ply = S.Player{ name = "again" }
 S.net.sent, S.timers = {}, {}

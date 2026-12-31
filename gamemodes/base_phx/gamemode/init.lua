@@ -261,6 +261,8 @@ end
 
 function GM:AutoTeam( pl )
 
+	// The server console runs this with a NULL player.
+	if ( !IsValid( pl ) ) then return end
 	if ( !GAMEMODE.AllowAutoTeam ) then return end
 	if ( !GAMEMODE.TeamBased ) then return end
 	
@@ -273,6 +275,9 @@ concommand.Add( "autoteam", function( pl, cmd, args ) hook.Call( "AutoTeam", GAM
 
 function GM:PlayerRequestClass( ply, class, disablemessage )
 	
+	// The server console runs changeclass with a NULL player.
+	if ( !IsValid( ply ) ) then return end
+
 	local Classes = team.GetClass( ply:Team() )
 	if (!Classes) then return end
 	
@@ -672,7 +677,8 @@ local function TimeLeft( ply )
 	local tl = GAMEMODE:GetGameTimeLeft()
 	if ( tl == -1 ) then return end
 	
-	local Time = util.ToMinutesSeconds( tl )
+	// A round in progress runs on past the limit.
+	local Time = tl > 0 && util.ToMinutesSeconds( tl ) || "No time left: the game ends after this round."
 	
 	if ( IsValid( ply ) ) then
 		ply:PrintMessage( HUD_PRINTCONSOLE, Time )

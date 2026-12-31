@@ -14,6 +14,18 @@ local function ConfirmMessage( cvar, value )
 	PHX:MsgBox( {"PHXM_CVAR_CHANGED", cvar, value}, "MISC_INFO", "MISC_OK" )
 end
 
+-- combobox: the text for the cvar's current choice, or its bare value when that is
+-- none of them. Set by hand it can be "2.5" or "1.000000"; the game reads those as
+-- 2 and 1.
+local function ComboCurrent( choices, cvar )
+	local value = GetConVar( cvar ):GetString()
+	if !choices[value] then
+		local int = tostring( GetConVar( cvar ):GetInt() )
+		if choices[int] then value = int end
+	end
+	return choices[value] and PHX:QTrans( { choices[value].name, value } ) or value
+end
+
 -- langcombobox: send the picked language to the server cvar, or apply it here.
 local function ApplyLangChoice( cbox, c, isServer )
 	if cbox.selLang ~= "" and cbox.selLangName ~= "" then
@@ -500,8 +512,7 @@ end,
         cbox.IsFor = "SERVER"
     end
     
-        local cvar = GetConVar(c):GetString()
-        cbox:SetValue( PHX:QTrans( { d.data[cvar].name, cvar } ) )
+        cbox:SetValue( ComboCurrent( d.data, c ) )
 
         for val,data in SortedPairs(d.data) do
             if istable(data) then

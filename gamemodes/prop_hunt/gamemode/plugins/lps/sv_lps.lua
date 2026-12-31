@@ -174,7 +174,13 @@ hook.Add("PH_RoundEnd", "LPS.RER_ResetWeaponState", function()
     
     StopMusic()
 end)
-hook.Add("PostCleanupMap", "LPS.CheckRespawnUnblind", function() LPSAllowed = false end)
+-- lps_start_random_round's pick for this round, nil until it is needed. Every prop
+-- that dies or leaves checks again, and each check used to roll afresh.
+local bRandomRound = nil
+hook.Add("PostCleanupMap", "LPS.CheckRespawnUnblind", function()
+    LPSAllowed = false
+    bRandomRound = nil
+end)
 
 -- The five preconditions, in their original short-circuit order.
 local function CanStartLPS()
@@ -187,9 +193,8 @@ local function IsLPSRound()
     local XR = PHX:GetCVar( "lps_start_every_x_rounds" )
 
     if PHX:GetCVar( "lps_start_random_round" ) then
-        if math.random(0,1) == 0 then
-            return false
-        end
+        if bRandomRound == nil then bRandomRound = math.random(0,1) == 1 end
+        return bRandomRound
     elseif PHX:GetCVar( "lps_start_delayed_rounds" ) then
         -- Skip over rounds that passed without LPS (props won on time, too few props...).
         -- Waiting for an exact match stopped LPS for the rest of the map after one miss.

@@ -415,6 +415,7 @@ RunConsoleCommand("ph_hunter_kill_bonus", "25")
 print("\n== #242 prop freeze cam: a prop respawned in blind time is left alone ==")
 function S.PlyMeta:Spectate(m) self._obs = m end
 function S.PlyMeta:SpectateEntity(e) self._spec = e end
+function GAMEMODE:BecomeObserver(p) p:Spectate(OBS_MODE_CHASE) end   -- the real one: t_server_spectator.lua
 S.timers = {}
 local killer, frozen = killWith(100)
 S.pump(0.6)

@@ -186,8 +186,7 @@ if SERVER then
 						timer.Simple(4.5, function()
 							if IsValid(pl) && !pl:Alive() && pl:GetNWBool("InFreezeCam", false) then
 								pl:SetNWBool("InFreezeCam", false)
-								pl:Spectate( OBS_MODE_CHASE )
-								pl:SpectateEntity( nil )
+								GAMEMODE:BecomeObserver( pl ) -- follows a living prop, or roams with none left
 							end
 						end)
 					end

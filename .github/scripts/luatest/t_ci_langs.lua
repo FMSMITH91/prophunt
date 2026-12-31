@@ -70,4 +70,22 @@ for _, code in ipairs(codes) do
   check(code .. " PHXM_ADMIN_GAME_TIME explains 0", type(s) == "string" and s:find("0 =", 1, true) ~= nil, true)
 end
 
+print("\n== check_langs.py reads multi-line text and lists, not just quoted strings ==")
+-- fixtures/langs/broken.lua holds each mistake once.
+local py = io.popen("cd '" .. here .. "..' && python3 -c '" .. [[
+from langcheck_parse import load, format_issues
+en, tr = (load("luatest/fixtures/langs/" + f) for f in ("english.lua", "broken.lua"))
+print("missing", *sorted(set(en) - set(tr)))
+print("unknown", *sorted(set(tr) - set(en)))
+print("errors", *sorted(m.split(chr(39))[1] for level, m in format_issues(en, tr) if level == "error"))
+print("clean", *(m for _, m in format_issues(en, en)))
+]] .. "' 2>&1")
+local found = py:read("*a")
+py:close()
+local function line(name) return found:match("%f[%w]" .. name .. " ?([^\n]*)") or found end
+check("a translation without the long text or the list", line("missing"), "LIST_GONE LONG_GONE")
+check("a long text under a key english lacks", line("unknown"), "LONG_TYPO")
+check("swapped or extra specifiers, and text for a list", line("errors"), "JOINED LIST_AS_TEXT LONG")
+check("english against itself is clean", line("clean"), "")
+
 report()

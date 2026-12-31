@@ -18,6 +18,7 @@ function timer.Create(id, d, _, fn)
   timer.Remove(id)
   S.timers[#S.timers + 1] = { id = id, fn = fn, at = _G.CURTIME + d }
 end
+function timer.TimeLeft(id) for _, t in ipairs(S.timers) do if t.id == id then return t.at - _G.CURTIME end end end
 local function timerAt(id) for _, t in ipairs(S.timers) do if t.id == id then return t.at end end end
 
 hook.GetTable = function() return S.hooks end

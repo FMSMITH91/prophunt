@@ -158,6 +158,7 @@ local function DrawLine( pl, spriteMat, forTeam, dist, sizex, sizey, convarToChe
             trace = GAMEMODE.ViewCam:CamColEnabled( pl:EyePos(), pl:EyeAngles(), trace, "start", "endpos", dist, dist, dist, cHullz )
             trace.mask		= MASK_PLAYERSOLID
             trace.filter	= ents.FindByClass('ph_prop')
+            table.insert( trace.filter, pl ) -- as in Player:PlaceDecoyProp, which decides
             
         local tr = util.TraceLine( trace )
         local decoyCanBePlaced = ""

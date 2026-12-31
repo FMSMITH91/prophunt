@@ -74,6 +74,13 @@ check("mode 2, fake taunt: plays from a map prop", (req{ fake = true }), 1)
 check("[F3] 10s ago: plays", (req{ lastF3 = 990 }), 1)
 check("empty taunt list (C in any mode): the cheer still plays", (req{ mode = 0, fallback = true, name = "___fail", snd = "___fail" }), 1)
 TAUNT_FALLBACK = nil
+local function told(p, key) for _, m in ipairs(p.chat) do if m[2] == key then return true end end return false end
+local _, fp = req{ fake = true }
+check("fake taunt played: the player is told so", told(fp, "PHX_CTAUNT_PLAYED_ON_RANDPROP"), true)
+S.entsByClass["prop_physics"] = {}
+_, fp = req{ fake = true }
+check("no prop to play it on: not told it played", told(fp, "PHX_CTAUNT_PLAYED_ON_RANDPROP"), false)
+S.entsByClass["prop_physics"] = { decoy }
 
 -- what only the client enforced before
 check("mode 0: a crafted custom taunt is refused", (req{ mode = 0 }), 0)

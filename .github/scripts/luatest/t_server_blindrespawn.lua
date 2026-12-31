@@ -66,6 +66,7 @@ function PM:Spawn()
 end
 function PM:Spectate(mode) self._obs = mode end
 function PM:SpectateEntity() end
+function GAMEMODE:BecomeObserver(pl) pl:Spectate(OBS_MODE_CHASE) end   -- the real one: t_server_spectator.lua
 function PM:GetObserverMode() return self._obs or OBS_MODE_NONE end
 function PM:SendRotState(v) if v == 0 then n.rot0 = n.rot0 + 1 end end
 function PM:AddDeaths() self._deaths = (self._deaths or 0) + 1 end

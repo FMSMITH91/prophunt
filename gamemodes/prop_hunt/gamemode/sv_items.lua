@@ -423,8 +423,8 @@ PHX.DEVIL_BALL = {
 				pl.ph_prop:DrawShadow(false)
 				pl.ph_prop:SetMaterial("models/effects/vol_light001")
 				pl.ph_cloacking = true
-				timer.Simple(math.random(5,15),
-				function()
+				-- Named, so a round end can cancel it: it used to end next round's cloak early.
+				timer.Create("PHX.DevilCloak."..pl:EntIndex(), math.random(5,15), 1, function()
 					if !IsValid(pl) then return end
 					pl:ChatPrint("[Devil Crystal] cloak power up exhausted...")
 					pl:SendLua("surface.PlaySound('prop_idbs/generic_exhaust.wav')")
@@ -618,6 +618,7 @@ local function ResetEverything()
 			v._devilFrozen		= nil	-- its unfreeze timer must not touch next round's blind lock
 			timer.Remove("PHX.DevilFast."..v:EntIndex())
 			timer.Remove("PHX.DevilSlow."..v:EntIndex())
+			timer.Remove("PHX.DevilCloak."..v:EntIndex())
 			
 			-- force remove timer
 			if v.tmr_item and v.tmr_item ~= nil then timer.Remove(v.tmr_item); v.tmr_item = nil; end

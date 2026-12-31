@@ -86,7 +86,8 @@ local menubarList = {
 	["PHX_TM_MNBAR_OPTIONS"]	= {
 		["PHX_TM_MNBAR_SAVEFAV"]		= { f = function() ManageFavTaunt( LocalPlayer(), PHX.FavoriteTaunts, true ) end, icon = "icon16/disk.png" },
 		["PHX_TM_MNBAR_LOADFAV"]		= { f = function() 
-			ManageFavTaunt( LocalPlayer(), PHX.FavoriteTaunts, false)
+			PHX.FavoriteTaunts = ManageFavTaunt( LocalPlayer(), PHX.FavoriteTaunts, false ) or PHX.FavoriteTaunts
+			favChanged = false -- in step with the file again
 			if (window.CurrentlyOpen) then
 				window.frame:Close()
 				timer.Simple(0.15, function() LocalPlayer():ConCommand("ph_showtaunts") end)
@@ -689,8 +690,7 @@ local function MainFrame()
 			
                 if PHX:GetCVar( "ph_randtaunt_map_prop_enable" ) then
                     if HasFakeTauntLeft() then
-                        SendToServer(Name,getline, true)
-                        PHX:AddChat(PHX:Translate("PHX_CTAUNT_PLAYED_ON_RANDPROP"), Color(20,220,0))
+                        SendToServer(Name,getline, true) -- the server says so once it has played
                     else
                         PHX:AddChat(PHX:Translate("PHX_CTAUNT_RAND_PROPS_LIMIT"), Color(220,150,30))
                     end
@@ -740,7 +740,6 @@ local function MainFrame()
 					if hasLines then
                         if HasFakeTauntLeft() then
                             SendToServer(Name,getline, true)
-                            PHX:AddChat(PHX:Translate("PHX_CTAUNT_PLAYED_ON_RANDPROP"), Color(20,220,0))
                         else
                             PHX:AddChat(PHX:Translate("PHX_CTAUNT_RAND_PROPS_LIMIT"), Color(220,150,30))
                         end

@@ -30,10 +30,11 @@ end
 
 -- nil when the data isn't valid compressed JSON: an empty table here would
 -- replace the admin/mute group lists with nothing.
-function util.PHXQuickDecompress( data )
+-- bKeepKeys leaves text keys that look like numbers ("01") as text.
+function util.PHXQuickDecompress( data, bKeepKeys )
     local j = util.Decompress( data )
     if !j then return nil end
-    local t = util.JSONToTable( j )
+    local t = util.JSONToTable( j, false, bKeepKeys == true )
     
     return t
 end

@@ -31,13 +31,18 @@ local function SBFont( name, size, weight )
 	} )
 end
 
-SBFont( "PHX.SB.Title",     28, 700 )
-SBFont( "PHX.SB.Sub",       15, 500 )
-SBFont( "PHX.SB.TeamName",  21, 700 )
-SBFont( "PHX.SB.TeamScore", 30, 700 )
-SBFont( "PHX.SB.Label",     13, 700 )
-SBFont( "PHX.SB.Row",       17, 500 )
-SBFont( "PHX.SB.RowBold",   17, 700 )
+local function CreateSBFonts()
+	SBFont( "PHX.SB.Title",     28, 700 )
+	SBFont( "PHX.SB.Sub",       15, 500 )
+	SBFont( "PHX.SB.TeamName",  21, 700 )
+	SBFont( "PHX.SB.TeamScore", 30, 700 )
+	SBFont( "PHX.SB.Label",     13, 700 )
+	SBFont( "PHX.SB.Row",       17, 500 )
+	SBFont( "PHX.SB.RowBold",   17, 700 )
+end
+CreateSBFonts()
+// The board itself is built afresh each time it opens, so only the fonts need this.
+hook.Add( "OnScreenSizeChanged", "PHX.SB.Fonts", CreateSBFonts )
 
 local COL_SHADE     = Color(  10,  11,  14, 200 )
 local COL_BG        = Color(  20,  22,  28, 244 )

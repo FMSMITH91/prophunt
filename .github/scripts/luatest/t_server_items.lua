@@ -113,6 +113,43 @@ S.pump(11)
 check("next round's buff lasts its own time", p:GetWalkSpeed(), 350)
 math.random = realRandom
 
+print("\n== cloak crystal: last round's timer leaves the next cloak alone ==")
+do
+  local CLOAK
+  local function cloaker()
+    local c = S.Player{ team = TEAM_PROPS, idx = 9 }
+    c.ph_prop = { __valid = true, DrawShadow = function() end, SetMaterial = function(e, m) e.mat = m end }
+    S.players = { c }
+    return c
+  end
+  for i, fn in ipairs(DEVIL) do
+    S.timers = {}
+    local c = cloaker()
+    if pcall(fn, c) and c.ph_cloacking then CLOAK = i break end
+  end
+  local real = math.random
+  local len
+  math.random = function(a, b) if a == 5 and b == 15 then return len end return real(a, b) end
+  S.timers, len = {}, 15
+  local c = cloaker()
+  DEVIL[CLOAK](c)
+  S.pump(14)
+  check("cloak lasts (normal play)", c.ph_cloacking, true)
+  S.pump(2)
+  check("cloak runs out (normal play)", c.ph_cloacking, false)
+  check("  ... and is visible again", c.ph_prop.mat, "")
+  DEVIL[CLOAK](c)
+  S.pump(5)
+  S.fire("PH_RoundEnd")
+  check("round end: uncloaked", c.ph_cloacking, false)
+  DEVIL[CLOAK](c)
+  c.chat = {}
+  S.pump(11)                                               -- the old 15s cloak would end here
+  check("next round's cloak outlives the old timer", c.ph_cloacking, true)
+  check("  ... with no 'exhausted' message", #c.chat, 0)
+  math.random, S.timers = real, {}
+end
+
 print("\n== 'hunters are frozen' crystal ==")
 local function hunters(n)
   S.timers, S.players = {}, {}

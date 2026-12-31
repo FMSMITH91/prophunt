@@ -136,6 +136,7 @@ net.Receive("CL2SV_PlayThisTaunt", function(len, ply)
 								randomprop:EmitSound(snd, 100, pitch)
 								ply:SubTauntRandMapPropCount()
 								SetLastTauntDelay( ply )
+								ply:PHXChatInfo( "GOOD", "PHX_CTAUNT_PLAYED_ON_RANDPROP" )
 							end
 						else
 							ply:PHXChatInfo( "WARNING", "TM_DELAYTAUNT_NOT_EXIST" )

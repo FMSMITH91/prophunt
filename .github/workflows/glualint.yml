@@ -16,8 +16,8 @@ on:
       - '.github/workflows/glualint.yml'
   workflow_dispatch:
 
-permissions:
-  contents: read
+# Nothing by default; each job asks for what it needs.
+permissions: {}
 
 # A newer commit on the same pull request supersedes the run in progress.
 concurrency:
@@ -39,6 +39,8 @@ env:
 jobs:
   lint:
     name: lint
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
