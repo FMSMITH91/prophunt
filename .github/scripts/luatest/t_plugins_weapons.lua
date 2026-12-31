@@ -159,6 +159,14 @@ check("  ...empty click", w.sounds[2], "Weapon_Pistol.Empty")
 local p1, r1 = equip(SMGW.Primary)
 check("primary still issues 45 + 180 (normal)", p1 == 45 and r1 == 180, true)
 
+w = weapon(SMGW, { clip1 = 10, ammo1 = 90, owner = ply })
+w:Reload()
+check("reload with reserve ammo: the sound plays (normal play)", w.sounds[1], "Weapon_SMG1.Reload")
+check("  ...and the clip fills", w.clip1, 45)
+w = weapon(SMGW, { clip1 = 10, ammo1 = 0, owner = ply })
+w:Reload()
+check("reload with no reserve ammo: no sound", w.sounds[1], nil)
+
 print("\n== #206/#207 BREN (base mode): recoil range and Deploy ==")
 -- The base-mode functions only, from inside wlv_bren.lua's `else` branch.
 local BREN = { Primary = { Sound = "BREN.Fire" } }

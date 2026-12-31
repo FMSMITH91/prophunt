@@ -165,7 +165,7 @@ function GM:NextEntitySpectate( pl )
 
 	local Target = pl:GetObserverTarget()
 	
-	for i=1, 32 do
+	for i=1, #GAMEMODE:GetSpectatorTargets( pl ) do
 	
 		Target = GAMEMODE:FindNextSpectatorTarget( pl, Target )	
 		
@@ -187,7 +187,7 @@ function GM:PrevEntitySpectate( pl )
 
 	local Target = pl:GetObserverTarget()
 	
-	for i=1, 32 do
+	for i=1, #GAMEMODE:GetSpectatorTargets( pl ) do
 	
 		Target = GAMEMODE:FindPrevSpectatorTarget( pl, Target )	
 		

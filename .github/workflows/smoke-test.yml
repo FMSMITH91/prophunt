@@ -28,8 +28,8 @@ on:
   schedule:
     - cron: '0 6 * * 1'   # Mondays 06:00 UTC
 
-permissions:
-  contents: read
+# Nothing by default; each job asks for what it needs.
+permissions: {}
 
 concurrency:
   group: smoke-test-${{ github.ref }}
@@ -42,6 +42,8 @@ env:
 jobs:
   smoke:
     name: smoke
+    permissions:
+      contents: read
     # Pinned rather than ubuntu-latest, so the image only changes through a
     # reviewed PR (Renovate opens one): the move to 24.04 is what removed
     # libncurses5:i386 under this job. The packages below also exist on 26.04.

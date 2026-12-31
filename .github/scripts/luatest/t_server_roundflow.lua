@@ -129,7 +129,14 @@ advance(3)
 PHX.MV.ChangingMap, PHX.MV.Allow = "ph_next", false  -- vote won, changelevel pending
 advance(10)
 check("vote won: no round starts under the result", preRounds, 0)
-check("vote won: the poll stops", #S.timers, 0)
+-- Staff start another vote inside the result's 4s grace, then stop that one: no
+-- map change is left, so the round cycle has to carry on.
+PHX.MV.ChangingMap, PHX.MV.Allow = nil, true
+advance(3)
+check("replacement vote live: still no round", preRounds, 0)
+PHX.MV.Allow = false
+advance(1.5)
+check("replacement vote cancelled: round starts within ~1s", preRounds, 1)
 
 reset(2, 2)
 GAMEMODE:PreRoundStart(1)

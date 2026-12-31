@@ -120,6 +120,59 @@ check("nobody to follow: no target", me:GetObserverTarget(), nil)
 GAMEMODE:ChangeObserverMode(me, OBS_MODE_ROAMING)
 check("roaming asked for: roams", me:GetObserverMode(), OBS_MODE_ROAMING)
 
+print("\n== more than 32 players: next / prev still reach the only teammate ==")
+me, mates = server(1, 50, 0)
+table.insert(S.players, table.remove(S.players, 2))        -- the teammate is last, 50 hunters away
+me._obs, me._target = OBS_MODE_CHASE, me
+spec_next(me)
+check("spec_next past 50 hunters", name(me:GetObserverTarget()), "prop1")
+me, mates = server(1, 50, 0)
+me._obs, me._target = OBS_MODE_CHASE, S.players[#S.players]
+spec_prev(me)
+check("spec_prev past 50 hunters", name(me:GetObserverTarget()), "prop1")
+
+print("\n== after the freeze cam ==")
+S.boolCVar("ph_freezecam", "1"); S.boolCVar("ph_allow_armor", "0"); CreateConVar("ph_hunter_kill_bonus", "0")
+function PM:GetMaxHealth() return 100 end
+function PM:GetActiveWeapon() return { __valid = true, GetClass = function() return "weapon_smg1" end } end
+ENT = {}
+loadblocks("ph_prop.lua@OnTakeDamage",
+  extract("gamemodes/prop_hunt/entities/entities/ph_prop.lua", [[^\s*function ENT:OnTakeDamage]]))
+loadblocks("init.lua@HunterFreezeCam",
+  extract("gamemodes/prop_hunt/gamemode/init.lua", [[^hook\.Add\("DoPlayerDeath", "HunterFreezeCam"]]))
+S.boolCVar("ph_freezecam_hunter", "1")
+SetGlobalBool("InRound", true)
+-- Kill `victim` (team vt) with one enemy, `mateCount` living teammates; run the freeze cam out.
+local function freezeCam(vt, mateCount)
+  local et = vt == TEAM_PROPS and TEAM_HUNTERS or TEAM_PROPS
+  local victim, killer = S.Player{ team = vt, name = "victim" }, S.Player{ team = et, name = "killer" }
+  S.players, S.timers = { victim, killer }, {}
+  for i = 1, mateCount do S.players[#S.players + 1] = S.Player{ team = vt, name = "mate" .. i } end
+  S.entsByClass["player"] = S.players
+  local d = { GetAttacker = function() return killer end, GetInflictor = function() return killer end,
+              GetDamage = function() return 500 end }
+  if vt == TEAM_PROPS then
+    ENT.OnTakeDamage({ health = 100, GetOwner = function() return victim end }, d)
+  else
+    victim._alive = false
+    S.fire("DoPlayerDeath", victim, killer, d)
+  end
+  S.pump(0.6)
+  local during = name(victim:GetObserverTarget())
+  S.pump(4)
+  return victim, during
+end
+for _, vt in ipairs({ TEAM_PROPS, TEAM_HUNTERS }) do
+  local who = team.GetName(vt)
+  local v, during = freezeCam(vt, 1)
+  check(who .. ": freeze cam shows the killer (normal play)", during, "killer")
+  check(who .. ": then follows the living teammate", name(v:GetObserverTarget()), "mate1")
+  check(who .. ": ... in chase", v:GetObserverMode(), OBS_MODE_CHASE)
+  v = freezeCam(vt, 0)
+  check(who .. ": nobody left to follow -> roams", v:GetObserverMode(), OBS_MODE_ROAMING)
+  check(who .. ": ... freeze cam is over", v:GetNWBool("InFreezeCam", true), false)
+end
+
 print("\n== every spectatable class is listed ==")
 GAMEMODE.ValidSpectatorEntities = { "player", "npc_test" }
 me = server(2, 0, 0)

@@ -97,7 +97,8 @@ loadblocks("init.lua@props", extractAll(INIT, {
   lineRange(INIT, "^%-%- Called when an entity takes damage", '^hook%.Add%("EntityTakeDamage", "PH_EntityTakeDamage"'),
   [[^hook\.Add\("PostEntityTakeDamage", "PHX\.SyncPropHealth"]],
   [[^function GM:PlayerShouldTakeDamage]],
-  [[^local function IsBannedPropModel]], [[^function GM:PlayerExchangeProp]],
+  [[^local function IsBannedPropModel]], [[^local function PropHealthRatio]], [[^local function SetPropHealth]],
+  [[^function GM:PlayerExchangeProp]],
   [[^function GM:PlayerCanHearPlayersVoice]], [[^function GM:PlayerCanSeePlayersChat]],
   [[^hook\.Add\("PlayerSpawn", "PH_PlayerSpawn"]], [[^function GM:Think]] }))
 
@@ -136,6 +137,37 @@ check("full prop -> ragdoll: client told 100", lastHullMsg().data[3], 100)
 pl = prop(1)
 GAMEMODE:PlayerExchangeProp(pl, rag)
 check("1hp prop -> ragdoll: at least 1", pl:Health(), 1)
+
+print("\n== swapping through a tiny prop neither heals nor over-heals ==")
+local function to(p, vol, mdl) GAMEMODE:PlayerExchangeProp(p, mkEnt{ mdl = mdl or ("models/v" .. vol .. ".mdl"), vol = vol }) end
+loadblocks("sh_player.lua@health", "local Player = S.PlyMeta\n" .. extractAll(sh_player, {
+  [[^\s*function Player:SetHealthProp]], [[^\s*function Player:AddHealthProp]] }))
+pl = prop(10, 200)
+to(pl, 1)
+check("10/200 -> 1hp can: alive with 1", pl:Health(), 1)
+to(pl, 50000)
+check("  ... -> 200hp crate: still 10", pl:Health(), 10)
+pl = prop(10, 200)
+to(pl, 1); to(pl, 2); GAMEMODE:PlayerExchangeProp(pl, rag)
+check("10/200 -> can -> can -> ragdoll: 5 of 100", pl:Health(), 5)
+to(pl, 50000)
+check("  ... -> 200hp crate: 10", pl:Health(), 10)
+pl = prop(10, 200)
+to(pl, 1000)                                               -- 4 max health, carried as 1
+pl:AddHealthProp(2)
+to(pl, 50000)
+check("healed to 3/4 on a small prop: the heal counts", pl:Health(), 150)
+pl = prop(100)
+to(pl, 1000)
+pl.ph_prop.health = 1; pl:SetHealth(1)                     -- hurt to 1/4
+to(pl, 50000)
+check("hurt to 1/4 on a small prop: the damage counts", pl:Health(), 50)
+pl = prop(100)
+to(pl, 250)
+pl:SetHealthProp(100)                                      -- LPS normal health
+to(pl, 2000)
+check("100hp set on a 1hp prop -> 8hp prop: 8, not 200", pl:Health(), 8)
+check("  ... ph_prop agrees", pl.ph_prop.health .. "/" .. pl.ph_prop.max_health, "8/8")
 
 print("\n== normal disguise: ratio, hull and client hull unchanged ==")
 changes = 0

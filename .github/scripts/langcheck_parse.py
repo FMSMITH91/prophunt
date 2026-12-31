@@ -21,6 +21,16 @@ VALUE_PART = r'"((?:[^"\\\n]|\\.)*)"'
 ENTRY = re.compile(
     r"^" + SP + KEY_PART + SP + r"=" + SP + r"(?:(?:--[^\n]*)?\n" + SP + r")?"
     + VALUE_PART + SP + r",?" + SP + r"(?:--[^\n]*)?$", re.M)
+# KEY = [[...]], which can run over several lines and splice values in:
+#   L["HELP_F1"] = [[Version: ]].. PHX.VERSION ..[[ and more]]
+LONG_TEXT = r"\[\[.*?\]\]"
+LONG_ENTRY = re.compile(
+    r"^" + SP + KEY_PART + SP + r"=\s*(" + LONG_TEXT
+    + r"(?:\s*\.\.\s*[\w.]+\s*\.\.\s*" + LONG_TEXT + r")*)", re.M | re.S)
+# KEY = { ... }: a list the game picks a random line from. Languages may have
+# more or fewer lines, so only its presence is compared.
+LIST_ENTRY = re.compile(r"^" + SP + KEY_PART + r"\s*=\s*\{", re.M)
+IS_LIST = None
 SPEC = re.compile(r"%[-+ #0]*[0-9.]*[sdifgxXqc%]")
 
 # Language codes: `L.code = "tr"` in gamemode/langs, `L["tr"] = {` in a plugin.
@@ -40,11 +50,17 @@ METADATA = {"code", "Name", "NameEnglish", "Author", "AuthorURL"}
 
 
 def load(path):
-    """{key: [format specifiers]} for every translatable string in a lang file."""
+    """{key: [format specifiers], or IS_LIST for a list} for every phrase in a lang file."""
     with open(path, encoding="utf-8", errors="replace") as fh:
         text = fh.read()
-    return {m.group(1) or m.group(2): [s for s in SPEC.findall(m.group(3)) if s != "%%"]
-            for m in ENTRY.finditer(text) if (m.group(1) or m.group(2)) not in METADATA}
+    phrases = {}
+    # A plugin's file has one table holding all its phrases; that is no phrase itself.
+    if MAIN_CODE.search(text):
+        phrases = {m.group(1) or m.group(2): IS_LIST for m in LIST_ENTRY.finditer(text)}
+    for pattern in (LONG_ENTRY, ENTRY):
+        for m in pattern.finditer(text):
+            phrases[m.group(1) or m.group(2)] = [s for s in SPEC.findall(m.group(3)) if s != "%%"]
+    return {key: specs for key, specs in phrases.items() if key not in METADATA}
 
 
 def classes(specs):
@@ -57,7 +73,11 @@ def format_issues(en, tr):
     issues = []
     for key in sorted(k for k in tr if k in en):
         want, got = en[key], tr[key]
-        if len(want) != len(got):
+        if IS_LIST in (want, got):
+            if want is not got:
+                issues.append(("error", f"key '{key}' is a list of phrases in one file and "
+                                        "text in the other"))
+        elif len(want) != len(got):
             # Only "more than english, and english has some" can break
             # string.format. A specifier where english has none is almost
             # always a literal percent sign ("8% chance").

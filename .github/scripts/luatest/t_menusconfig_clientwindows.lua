@@ -68,7 +68,7 @@ S.boolCVar("ph_randtaunt_map_prop_enable", "1"); CreateConVar("ph_randtaunt_map_
 S.boolCVar("ph_prop_right_mouse_taunt", "0"); S.boolCVar("ph_cl_autoclose_taunt", "0")
 CreateConVar("ph_default_taunt_key", "63")
 
-local W = loadchunk(extract(GM .. "cl_tauntwindow.lua", "1-999999") .. "\nreturn window", "cl_tauntwindow.lua")()
+local W, menubarOptions = loadchunk(extract(GM .. "cl_tauntwindow.lua", "1-999999") .. "\nreturn window, menubarList", "cl_tauntwindow.lua")()
 
 local STOCK = {
   Default = { [TEAM_HUNTERS] = { ["Radio Laugh"] = "taunts/hunters/laugh.wav" },
@@ -183,6 +183,13 @@ check("Fake Taunt button, 2 left -> sent", n, 1)
 n, msg = fakeBtn{ fcount = 0, fmax = 6 }
 check("Fake Taunt button, none left -> not sent", n, 0)
 check("... and says the limit is hit", msg, "PHX_CTAUNT_RAND_PROPS_LIMIT:")
+-- Only the server knows whether it played, and says so (t_server_tauntmgr.lua).
+D.chat = {}
+fakeBtn{ fcount = 2, fmax = 6 }
+check("Fake Taunt button does not itself claim it played", lastChat() ~= "PHX_CTAUNT_PLAYED_ON_RANDPROP:", true)
+D.chat = {}
+randProp{ fcount = 3, fmax = 6 }
+check("... nor does the right-click entry", lastChat() ~= "PHX_CTAUNT_PLAYED_ON_RANDPROP:", true)
 
 -- #178: the pitch controls follow ph_taunt_pitch_enable while the window is open.
 openTaunts{ taunts = STOCK }
@@ -228,5 +235,19 @@ PHX.FavoriteTaunts = { ["Over Here"] = true }
 D.writes = {}
 S.fire("ShutDown")
 check("ShutDown saves non-empty favourites", #D.writes, 1)
+
+-- Options > Load favourites: the file's list replaces the one in memory.
+do
+  local saved = { ["Over Here"] = true }
+  local realRead, realJSON = file.Read, util.JSONToTable
+  file.Read = function(p) return p:match("tauntfav/") and "favs" or nil end
+  util.JSONToTable = function(s) return s == "favs" and table.Copy(saved) or nil end
+  PHX.FavoriteTaunts = { ["Car Horn"] = true }
+  openTaunts{ taunts = STOCK }
+  menubarOptions["PHX_TM_MNBAR_OPTIONS"]["PHX_TM_MNBAR_LOADFAV"].f()
+  check("Load favourites: the saved star is back", PHX.FavoriteTaunts["Over Here"], true)
+  check("... and the unsaved one is gone", PHX.FavoriteTaunts["Car Horn"], nil)
+  file.Read, util.JSONToTable = realRead, realJSON
+end
 
 report()

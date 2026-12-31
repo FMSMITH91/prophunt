@@ -298,14 +298,19 @@ if CLIENT then
 		
 		local taunts = table.concat( chunks, "", 1, total )
 		chunks = {}
-		local Conv = util.PHXQuickDecompress( taunts )
+		-- A taunt is named after its file, so 01.mp3 is "01"; turned into the number 1 the
+		-- server does not know it.
+		local Conv = util.PHXQuickDecompress( taunts, true )
 		if !Conv then
 			PHX:VerboseMsg("[TauntScanner] Could not decompress the taunt scanner data, ignoring it.", 2)
 			return
 		end
 		
 		if PHX and PHX.ManageTaunt ~= nil then
-			for cat, data in pairs(Conv) do
+			for cat, teams in pairs(Conv) do
+				-- Only the team IDs are numbers.
+				local data = {}
+				for teamid, sounds in pairs(teams) do data[tonumber(teamid)] = sounds end
 				PHX:ManageTaunt(cat, data)
 			end
 		end

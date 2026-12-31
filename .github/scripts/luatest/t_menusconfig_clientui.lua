@@ -36,6 +36,22 @@ check("slider init=\"DEF_CONVAR\" shows the convar", sliderValue("DEF_CONVAR"), 
 check("slider init=nil shows the convar", sliderValue(nil), 42)
 check("slider init=7 shows 7", sliderValue(7), 7)
 
+-- A combobox cvar set by hand can hold a value that is not one of the choices.
+local function comboValue(v)
+  CreateConVar("ph_test_combo", v)
+  D.all = {}
+  local r = attempt(PHX.CLUI["combobox"], "ph_test_combo",
+    { kind = "SERVER", data = { ["1"] = { name = "ONE" }, ["2"] = { name = "TWO" }, word = { name = "WORD" } } }, grid, "L")
+  local cb = D.find(D.class("DComboBox"))
+  return r == "ok" and cb and tostring(cb._value) or r
+end
+local one, two = comboValue("1"), comboValue("2")
+check("combobox shows the current choice (normal play)", one ~= two and one:find("ONE", 1, true) ~= nil, true)
+check("combobox with a text choice (normal play)", comboValue("word"):find("WORD", 1, true) ~= nil, true)
+check("combobox with 2.5: shows the choice the game uses, 2", comboValue("2.5"), two)
+check("combobox with 1.000000: shows 1", comboValue("1.000000"), one)
+check("combobox with 9, no such choice: shows 9", comboValue("9"), "9")
+
 -- #43: DBinder's own right-click "Clear" does SetValue(0) -> OnChange(0).
 CreateConVar("ph_default_taunt_key", "63")
 D.all, D.chat = {}, {}
@@ -269,6 +285,22 @@ check("mv_maplimit slider starts at the ConVar min", madeWhere(function(m) retur
 check("mv_mapbeforerevote slider spans the ConVar",
       (function() local d = madeWhere(function(m) return m.c == "mv_mapbeforerevote" end).d return d.min .. "-" .. d.max end)(),
       mvBounds.mv_mapbeforerevote.min .. "-" .. mvBounds.mv_mapbeforerevote.max)
+
+-- The same for every gamemode slider: a value the ConVar clamps is a lie.
+do
+  local src, bad, n = extract(GM .. "sh_convar.lua", "1-999999"), {}, 0
+  for _, m in ipairs(made) do
+    local decl = m.typ == "slider" and src:match('\nCVAR%["' .. m.c .. '"%][^\n]*')
+    local lo, hi = nil, nil
+    if decl then lo, hi = tonumber(decl:match("min%s*=%s*(%-?[%d.]+)")), tonumber(decl:match("max%s*=%s*(%-?[%d.]+)")) end
+    if lo or hi then n = n + 1 end
+    if (lo and m.d.min < lo) or (hi and m.d.max > hi) then
+      bad[#bad + 1] = ("%s %g..%g"):format(m.c, m.d.min, m.d.max)
+    end
+  end
+  check("sliders compared with their ConVar's range", n >= 10, true)
+  check("no slider offers a value its ConVar refuses", table.concat(bad, ", "), "")
+end
 
 -- ph_game_time 0 is no time limit. A slider starting at 20 showed a server on 0
 -- as 20, and touching it switched the limit back on.

@@ -28,6 +28,13 @@ local RecentMapsFile = PHX.ConfigPath .. "/mapvote_recentmaps.txt"
 */
 local VOTE_COOLDOWN = 0.4
 
+local function WriteVote(ply, map_id)
+    net.Start("PHX.MV.Update")
+        net.WriteUInt(MapVote.UPDATE_VOTE, 3)
+        net.WriteEntity(ply)
+        net.WriteUInt(map_id, 32)
+end
+
 -- Sends the player's vote as it stands now, so a held-back broadcast carries
 -- their latest pick rather than the one that scheduled it.
 local function BroadcastVote(ply)
@@ -38,12 +45,37 @@ local function BroadcastVote(ply)
 
     ply.PHXNextMapVote = CurTime() + VOTE_COOLDOWN
 
-    net.Start("PHX.MV.Update")
-        net.WriteUInt(MapVote.UPDATE_VOTE, 3)
-        net.WriteEntity(ply)
-        net.WriteUInt(map_id, 32)
+    WriteVote(ply, map_id)
     net.Broadcast()
 end
+
+local function WriteStart(maps, length)
+    net.Start("PHX.MV.Start")
+        net.WriteUInt(#maps, 32)
+
+        for i = 1, #maps do
+            net.WriteString(maps[i])
+        end
+
+        net.WriteUInt(length, 32)
+end
+
+-- The vote is only broadcast when it opens, so whoever finishes joining during it
+-- never saw it. Send them the vote as it stands.
+hook.Add("PHX.PlayerFullLoad", "PHX.MV.LateJoin", function(ply)
+    if !MapVote.Allow or !IsValid(ply) then return end
+
+    WriteStart(MapVote.CurrentMaps, math.max(math.ceil(timer.TimeLeft("PHX.MV.Vote") or 0), 0))
+    net.Send(ply)
+
+    for _, v in ipairs(player.GetAll()) do
+        local map_id = MapVote.Votes[v:SteamID()]
+        if map_id then
+            WriteVote(v, map_id)
+            net.Send(ply)
+        end
+    end
+end)
 
 net.Receive("PHX.MV.Update", function(len, ply)
     if !MapVote.Allow or !IsValid(ply) then return end
@@ -280,14 +312,7 @@ function MapVote.PHXStart(length, current, limit, prefix, force)
         vote_maps = { game.GetMap() }
     end
     
-    net.Start("PHX.MV.Start")
-        net.WriteUInt(#vote_maps, 32)
-        
-        for i = 1, #vote_maps do
-            net.WriteString(vote_maps[i])
-        end
-        
-        net.WriteUInt(length, 32)
+    WriteStart(vote_maps, length)
     net.Broadcast()
     
     MapVote.Allow = true
@@ -361,8 +386,8 @@ end
 
 -- Original: MapVote.Cancel()
 -- ply is whoever asked; the server console (NULL) or a Lua caller (nil) is
--- answered in the console. Returns false when the cancel is refused, so a
--- caller does not report one that never happened.
+-- answered in the console. Returns false when the cancel is refused or there is
+-- nothing to cancel, so a caller does not report one that never happened.
 function MapVote.PHXCancel(ply)
 
 	-- RTV's 4 s countdown runs while Allow is still false, so it is stopped
@@ -370,6 +395,7 @@ function MapVote.PHXCancel(ply)
 	-- which otherwise left staff no way to stop one. Its tally goes too: left
 	-- at the threshold, the next disconnect started the cancelled vote all over
 	-- again.
+	local countdown = MapVote.RTV and MapVote.RTV.Pending
 	if MapVote.RTV then MapVote.RTV.Reset() end
 
 	-- The end-of-game vote is the only way off the map: no round starts once
@@ -387,20 +413,26 @@ function MapVote.PHXCancel(ply)
 	-- With the setting off a built-in vote can still be running (it was turned
 	-- off mid-vote), so only report "disabled" when nothing is open. The
 	-- end-of-game fallback never gets here: it is refused above.
-	if (not PHX:GetCVar( "ph_enable_mapvote" )) and not MapVote.Allow then
-		MsgAll("PH:X MapVote is disabled.\n")
-		return
+	if not MapVote.Allow then
+		if countdown then return end
+
+		if not PHX:GetCVar( "ph_enable_mapvote" ) then
+			MsgAll("PH:X MapVote is disabled.\n")
+		elseif IsValid(ply) then
+			ply:ChatPrint("There is no map vote to cancel.")
+		else
+			print("[MapVote] There is no map vote to cancel.")
+		end
+		return false
 	end
 
-    if MapVote.Allow then
-        MapVote.Allow = false
-        MapVote.ChangingMap = nil
+	MapVote.Allow = false
+	MapVote.ChangingMap = nil
 
-        net.Start("PHX.MV.Cancel")
-        net.Broadcast()
+	net.Start("PHX.MV.Cancel")
+	net.Broadcast()
 
-        timer.Remove("PHX.MV.Vote")
-    end
+	timer.Remove("PHX.MV.Vote")
 end
 
 -- The shipped defaults point back into PH:X. ph_custom_mv_func

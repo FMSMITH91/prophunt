@@ -125,11 +125,49 @@ function RTV.BelowMinimum()
 	return humans >= 1 and humans < RTV.GetPlayerCount()
 end
 
+-- Lua timers stop while an empty server hibernates and carry on once the next
+-- player connects, so the map change meant for an empty server used to hit that
+-- player instead. Somebody is here again: call it off. A vote players asked for,
+-- or the end-of-game one, is not ours to stop.
+local function ServerInUse()
+	RTV.SomeoneJoined = true
+
+	if !RTV.ForEmptyServer or (GAMEMODE and GAMEMODE.IsEndOfGame) then return end
+	RTV.ForEmptyServer = nil
+
+	if MapVote.ChangingMap then
+		timer.Remove( "PHX.MV.Change" )
+		MapVote.ChangingMap = nil
+	elseif MapVote.Allow or RTV.Pending then
+		MapVote.PHXCancel()
+	end
+end
+
+-- PlayerConnect comes first, but fires for bots as well (their address is "none").
+hook.Add( "PlayerConnect", "PHX.RTV.InUse", function( _, address )
+	if address != "none" then ServerInUse() end
+end )
+
+hook.Add( "PlayerInitialSpawn", "PHX.RTV.InUse", function( ply )
+	if !ply:IsBot() then ServerInUse() end
+end )
+
+local function StartForEmptyServer()
+	if RTV.SomeoneJoined or !RTV.ShouldChange() then return end	-- SomeoneJoined: still loading in
+
+	local time = MapVote.PHXConfig.TimeLimit or 28
+	print("MapVote: Server emptied, attempting to force change map and voting random map in "..time.." seconds!")
+	RTV.ForEmptyServer = true
+	RTV.Start()
+end
+
 hook.Add( "PlayerDisconnected", "PHX.RTV.Remove", function( ply )
 
 	if ply.RTVoted then
 		RTV.RemoveVote()
 	end
+
+	if !ply:IsBot() then RTV.SomeoneJoined = false end
 
 	timer.Simple( 0.1, function()
 		-- Someone leaving a vote that is running, about to run (the end-of-game
@@ -139,11 +177,9 @@ hook.Add( "PlayerDisconnected", "PHX.RTV.Remove", function( ply )
 		if (#player.GetHumans() < 1 && !MapVote.PHXConfig.ChangeMapNoPlayer) then 
 			print("MapVote: There is no player to force change map...")
 		else
-			if RTV.ShouldChange() then
-				if #player.GetHumans() < 1 then
-					local time = MapVote.PHXConfig.TimeLimit or 28
-					print("MapVote: Server emptied, attempting to force change map and voting random map in "..time.." seconds!")
-				end
+			if #player.GetHumans() < 1 then
+				StartForEmptyServer()
+			elseif RTV.ShouldChange() then
 				RTV.Start()
 			end
 		end

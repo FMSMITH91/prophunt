@@ -45,7 +45,11 @@ surface.CreateLegacyFont( "Roboto", 16, 700, true, false, "FRETTA_SMALL" )
 -- grew with the monitor and nothing else did, which is why it read as
 -- oversized on a big screen. Scale from a 1080p reference and clamp, so it
 -- stays in proportion with its neighbours at any resolution.
-surface.CreateLegacyFont( "Roboto", math.Round( 19 * math.Clamp( ScrH() / 1080, 0.85, 1.3 ) ), 700, true, false, "FRETTA_NOTIFY", true )
+local function CreateNotifyFont()
+	surface.CreateLegacyFont( "Roboto", math.Round( 19 * math.Clamp( ScrH() / 1080, 0.85, 1.3 ) ), 700, true, false, "FRETTA_NOTIFY", true )
+end
+CreateNotifyFont()
+hook.Add( "OnScreenSizeChanged", "PHX.NotifyFont", CreateNotifyFont )
 
 CreateClientConVar( "cl_spec_mode", "5", true, true )
 

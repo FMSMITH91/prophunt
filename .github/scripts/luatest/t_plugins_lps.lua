@@ -337,4 +337,62 @@ check("normal: Give tick runs without error", gt.err, nil)
 check("normal: last prop receives the dummy weapon", gt.weapons[1], "weapon_lps")
 check("last prop died before the Give tick -> no weapon", giveTick(false, true).weapons[1], nil)
 
+print("\n== lps_start_random_round decides once per round ==")
+do
+  engineSet("lps_start_random_round", 1)
+  local realRandom, flips = math.random, {}
+  math.random = function(a, b) if a == 0 and b == 1 then return table.remove(flips, 1) or 1 end return realRandom(a, b) end
+  -- One round: the last prop is left, then the dead prop disconnects, which checks again.
+  local function randomRound(rn, first, second)
+    S.timers, flips = {}, { first, second }
+    S.fire("PostCleanupMap")
+    SetGlobalInt("RoundNumber", rn)
+    local a, b = S.Player{ team = TEAM_PROPS }, S.Player{ team = TEAM_PROPS }
+    S.players = { S.Player{ team = TEAM_HUNTERS }, a, b }
+    S.fire("PH_BlindTimeOver"); S.pump(1)
+    b._alive = false; S.fire("PostPlayerDeath", b); S.pump(0.6)
+    S.fire("PlayerDisconnected", b); S.pump(0.6); S.pump(0)
+    local on = a:IsLastStanding()
+    S.fire("PH_RoundEnd")
+    return on
+  end
+  check("round picked: LPS starts (normal play)", randomRound(40, 1), true)
+  check("round not picked: a dead prop leaving does not roll again", randomRound(41, 0, 1), false)
+  check("the next round gets its own roll", randomRound(42, 1), true)
+  check("same round number after a warm-up restart: new roll", randomRound(41, 1), true)
+  math.random = realRandom
+  engineSet("lps_start_random_round", 0)
+end
+
+print("\n== the rocket starts clear of the disguise, and not behind a wall ==")
+do
+  local wall, spot
+  local realTrace, realCreate = util.TraceLine, ents.Create
+  util.TraceLine = function(t)
+    if not (t.start and t.endpos) then return realTrace(t) end
+    local hit = t.endpos.x > wall
+    return { Hit = hit, HitPos = Vector(hit and wall or t.endpos.x, t.endpos.y, t.endpos.z), Normal = Vector(1, 0, 0) }
+  end
+  ents.Create = function(c)
+    local e = realCreate(c)
+    if c == "rpg_missile" then e.SetPos = function(_, v) spot = v end end
+    return e
+  end
+  -- Fires from (0,0,50) towards +x inside a disguise that reaches `half` units each way.
+  local function rocketX(half, top, wallAt)
+    wall, spot = wallAt or 1e6, nil
+    _G.CURTIME = _G.CURTIME + 5
+    local pl = lpsProp("rocket", 3)
+    pl._nw.PlayerPropEntity = { __valid = true, WorldSpaceAABB = function()
+      return Vector(-half, -half, 0), Vector(half, half, top) end }
+    tick(pl, { [IN_ATTACK] = true })
+    return spot and spot.x
+  end
+  check("small disguise below the muzzle: 8 units ahead, as before", rocketX(10, 20), 8)
+  check("wide disguise: starts past its edge", rocketX(60, 100) > 60, true)
+  local x = rocketX(60, 100, 40)
+  check("wide disguise against a wall: starts on this side of it", x < 40 and x >= 0, true)
+  util.TraceLine, ents.Create = realTrace, realCreate
+end
+
 report()

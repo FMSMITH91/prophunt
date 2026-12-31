@@ -49,4 +49,37 @@ local joiner = S.Player{}
 S.concommands["seensplash"].fn(joiner)
 check("seensplash from a player marks the splash seen (normal play)", joiner.m_bSeenSplashScreen, true)
 
+print("\n== autoteam and changeclass from the server console ==")
+loadblocks("init.lua@Commands", extractAll("gamemodes/base_phx/gamemode/init.lua", {
+  [[^function GM:AutoTeam]], [[^concommand\.Add\( "autoteam"]],
+  [[^function GM:PlayerRequestClass]], [[^concommand\.Add\( "changeclass"]] }))
+hook.Call = function(name, gm, ...) return gm[name](gm, ...) end
+GAMEMODE.AllowAutoTeam, GAMEMODE.TeamBased = true, true
+team.GetClass = function() return { "Hunter" } end
+local asked
+function GAMEMODE:PlayerRequestTeam(p, t) asked = p:Nick() .. ":" .. t end
+function GAMEMODE:PlayerJoinClass(p, c) asked = p:Nick() .. ":" .. c end
+check("autoteam from the console -> no error", attempt(S.concommands["autoteam"].fn, NULL, "autoteam", {}), "ok")
+check("  ... and asks for no team", asked, nil)
+check("changeclass from the console -> no error", attempt(S.concommands["changeclass"].fn, NULL, "changeclass", { "1" }), "ok")
+S.concommands["autoteam"].fn(S.Player{ name = "p" }, "autoteam", {})
+check("autoteam from a player (normal play)", asked, "p:" .. TEAM_PROPS)
+S.concommands["changeclass"].fn(S.Player{ name = "p", alive = false }, "changeclass", { "1" })
+check("changeclass from a player (normal play)", asked, "p:Hunter")
+
+print("\n== timeleft ==")
+HUD_PRINTCONSOLE = 2
+loadblocks("init.lua@TimeLeft", extractAll("gamemodes/base_phx/gamemode/init.lua",
+  { [[^local function TimeLeft]], [[^concommand\.Add\( "timeleft"]] }))
+local function timeleft(tl)
+  function GAMEMODE:GetGameTimeLeft() return tl end
+  local p = S.Player{}
+  S.concommands["timeleft"].fn(p)
+  return p.chat[1] and p.chat[1][2]
+end
+check("90s left (normal play)", timeleft(90), "01:30")
+check("no time limit: says nothing (normal play)", timeleft(-1), nil)
+check("limit passed mid-round: no negative time", timeleft(-75), "No time left: the game ends after this round.")
+check("exactly at the limit", timeleft(0), "No time left: the game ends after this round.")
+
 report()

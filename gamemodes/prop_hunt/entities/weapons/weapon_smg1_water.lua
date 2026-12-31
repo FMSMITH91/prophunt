@@ -59,10 +59,10 @@ function SWEP:PrimaryAttack()
 end
 
 function SWEP:Reload()
-	if ( self:Clip1() < self:GetMaxClip1() ) then
+	-- False with a full clip or no ammo to reload with.
+	if ( self:DefaultReload( ACT_VM_RELOAD ) ) then
 		self:EmitSound( Sound( "Weapon_SMG1.Reload" ) )
 	end
-	self:DefaultReload( ACT_VM_RELOAD )
 end
 
 function SWEP:SecondaryAttack()

@@ -125,7 +125,9 @@ for call in ("\n" .. read("gamemodes/base_phx/gamemode/cl_init.lua")):gmatch("\n
   loadchunk(call, "cl_init.lua@font")()
   made = made + 1
 end
-check("cl_init.lua builds the eight FRETTA_ fonts", made, 8)
+loadblocks("cl_init.lua@NotifyFont", extractAll("gamemodes/base_phx/gamemode/cl_init.lua",
+  { [[^local function CreateNotifyFont]], [[^CreateNotifyFont\(\)]], [[^hook\.Add\( "OnScreenSizeChanged"]] }))
+check("cl_init.lua builds the eight FRETTA_ fonts", made + (fonts.FRETTA_NOTIFY and 1 or 0), 8)
 local plain = {}
 for name, data in pairs(fonts) do if data.extended ~= true then plain[#plain + 1] = name end end
 table.sort(plain)
@@ -133,6 +135,19 @@ check("every one is extended", table.concat(plain, ","), "")
 local m = fonts.FRETTA_MEDIUM_SHADOW
 check("...and the other fields still pass through",
   m.font == "Roboto" and m.size == 19 and m.weight == 700 and m.antialias == true and m.shadow == true, true)
+
+print("\n== fonts sized from the screen follow a resolution change ==")
+loadblocks("vgui_scoreboard_modern.lua@fonts", extractAll("gamemodes/base_phx/gamemode/vgui/vgui_scoreboard_modern.lua",
+  { [[^local function SBScale]], [[^local function SBFont]], [[^local function CreateSBFonts]],
+    [[^CreateSBFonts\(\)]], [[^hook\.Add\( "OnScreenSizeChanged"]] }))
+local function sizes() return fonts.FRETTA_NOTIFY.size .. "/" .. fonts["PHX.SB.Title"].size .. "/" .. fonts["PHX.SB.RowBold"].size end
+check("at 1080p", sizes(), "19/28/17")
+function ScrH() return 1440 end
+S.fire("OnScreenSizeChanged", 1920, 1080)
+check("after switching to 1440p", sizes(), "25/37/23")
+function ScrH() return 1080 end
+S.fire("OnScreenSizeChanged", 2560, 1440)
+check("and back", sizes(), "19/28/17")
 
 print("\n== Team select: the spacer before Spectators is laid out ==")
 local SelectScreen = loadchunk("local PANEL = {}\n"
