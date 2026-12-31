@@ -84,14 +84,21 @@ jobs:
           curl -fsSL --retry 3 "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz" \
             | tar zxf - -C "$RUNNER_TEMP/steamcmd"
           # SteamCMD fails transiently now and then; on a restored cache this
-          # only downloads what changed.
-          for attempt in 1 2 3; do
+          # only downloads what changed. A restored server can also be one it
+          # refuses to update ("state is 0x6 after update job"), and no retry
+          # cures that: after two failures, drop it and install from scratch.
+          for attempt in 1 2 3 4; do
             if "$RUNNER_TEMP/steamcmd/steamcmd.sh" +force_install_dir "$SRCDS_DIR" \
                  +login anonymous +app_update "$GMOD_APPID" +quit; then
               break
             fi
-            if [ "$attempt" = 3 ]; then echo "::error::SteamCMD failed 3 times"; exit 1; fi
+            if [ "$attempt" = 4 ]; then echo "::error::SteamCMD failed 4 times"; exit 1; fi
             echo "::warning::SteamCMD attempt $attempt failed, retrying"
+            if [ "$attempt" = 2 ]; then
+              echo "::warning::Installing the server from scratch"
+              rm -rf "${SRCDS_DIR:?}"
+              mkdir -p "$SRCDS_DIR"
+            fi
           done
           test -x "$SRCDS_DIR/srcds_run"
           # Where srcds looks for the Steam client library.
