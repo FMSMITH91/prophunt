@@ -6,3 +6,6 @@ __pycache__/
 
 # Garry's Mod API definitions fetched by tools/dev-setup.sh.
 .luals/
+
+# Local editor and assistant settings.
+.claude/
