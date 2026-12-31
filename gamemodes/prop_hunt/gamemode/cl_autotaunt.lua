@@ -113,11 +113,11 @@ local indic = {
 	cek  = Material("vgui/phehud/hud_check")
 }
 
-local function CreateTauntIndicators( material, color, tx, ty, w, h )
+local function CreateTauntIndicators( material, color, tx, ty, wide, tall )
 	if LocalPlayer():Team() == TEAM_PROPS then
 		surface.SetDrawColor( color )
 		surface.SetMaterial( material )
-		surface.DrawTexturedRect(tx, ty, w, h)
+		surface.DrawTexturedRect(tx, ty, wide, tall)
 	end
 end
 

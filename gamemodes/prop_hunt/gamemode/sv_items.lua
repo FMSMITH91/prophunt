@@ -140,7 +140,7 @@ PHX.LUCKY_BALL = {
 			end
 		end,
 		 function(pl)  -- Change hunter model to player mdl as a joke
-			 if not (pl:GetModel() == "models/player.mdl") then
+			 if pl:GetModel() ~= "models/player.mdl" then
 				 pl:ChatPrint("[Lucky Ball] I saw it once. The player.mdl will get its revenge one day. -D4")
 				 pl:SetModel("models/player.mdl")
 				 pl:SendLua("PHX:SetGlimpCam(CurTime()+3)")
@@ -642,7 +642,7 @@ local function ResetEverything()
 	
 	-- Remove Prop Trash
 	for _,p in ipairs(ents.FindByClass('prop_physics')) do
-		if IsValid(p) and (p._PropTrash) then p:Remove() end
+		if IsValid(p) and p._PropTrash then p:Remove() end
 	end
 end
 
@@ -665,25 +665,19 @@ local function DoPropRevenge( pl, amount )
 	local max = amount
 	if !max or max < 1 then max = 1 end
 	
-	if IsValid(pl) then
-		if pl.has_uniqueitem and !pl.has_uniqueitem_shoot then
-			pl.has_uniqueitem_shoot = true
-			timer.Remove(pl.tmr_itemnotice)
-			PHX.DEVIL_BALL.PropRevenge[pl.prop_revenge_item].func(pl, max)
-		end
+	if IsValid(pl) and pl.has_uniqueitem and !pl.has_uniqueitem_shoot then
+		pl.has_uniqueitem_shoot = true
+		timer.Remove(pl.tmr_itemnotice)
+		PHX.DEVIL_BALL.PropRevenge[pl.prop_revenge_item].func(pl, max)
 	end
 end
 
 hook.Add("PlayerButtonDown", "PHX.PlayerPropDoRevenge", function(pl, key)
-	if GAMEMODE:InRound() and pl:Alive() and pl:Team() == TEAM_PROPS then
+	if GAMEMODE:InRound() and pl:Alive() and pl:Team() == TEAM_PROPS and ((pl:IsLastStanding() and key == MOUSE_MIDDLE) or (!pl:IsLastStanding() and key == MOUSE_RIGHT)) and
+			pl.prop_revenge_item and pl.prop_revenge_item > 0 and
+			pl.has_uniqueitem and !pl.has_uniqueitem_shoot then
 		
-		if ((pl:IsLastStanding() and key == MOUSE_MIDDLE) or (!pl:IsLastStanding() and key == MOUSE_RIGHT)) and
-			(pl.prop_revenge_item) and pl.prop_revenge_item > 0 and 
-			(pl.has_uniqueitem) and !pl.has_uniqueitem_shoot then
-			
-			DoPropRevenge(pl, math.random(6,10))	-- 2nd argument is only for flechette.
-			
-		end
+		DoPropRevenge(pl, math.random(6,10))	-- 2nd argument is only for flechette.
 		
 	end
 end)

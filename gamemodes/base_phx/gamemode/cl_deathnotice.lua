@@ -11,7 +11,7 @@ local function CreateDeathNotify()
 	g_DeathNotify = vgui.Create( "DNotify" )
 	
 	g_DeathNotify:SetPos( 0, 25 )
-	g_DeathNotify:SetSize( x - ( 25 ), y )
+	g_DeathNotify:SetSize( x - 25, y )
 	g_DeathNotify:SetAlignment( 9 )
 	g_DeathNotify:SetSkin( GAMEMODE.HudSkin )
 	g_DeathNotify:SetLife( 4 )
@@ -169,7 +169,7 @@ function GM:AddDeathNotice( Attacker, team1, Inflictor, Victim , team2 )
 	
 	-- Same deal for world/environment kills ("killed by worldspawn"): the base
 	-- gamemode's PlayerKilled receiver passes no attacker at all, which used to
-	-- reach pnl:AddText(nil) below and error. Show it as a self-death, which is
+	-- reach pnl:AddLabel(nil) below and error. Show it as a self-death, which is
 	-- what dying to fall damage or a trigger_hurt effectively is.
 	if Attacker == nil or Attacker == "" then Attacker = Victim; team1 = team2 end
 	
@@ -190,16 +190,16 @@ function GM:AddDeathNotice( Attacker, team1, Inflictor, Victim , team2 )
 	else color2 = table.Copy( team.GetColor( team2 ) ) end
 	
 	if bSelf then
-		pnl:AddText( Attacker, color1 )
-		pnl:AddText( PHX:GetRandomTranslated("SUICIDEMSG") or "is ded." )
+		pnl:AddLabel( Attacker, color1 )
+		pnl:AddLabel( PHX:GetRandomTranslated("SUICIDEMSG") or "is ded." )
 	elseif Victim == "#ph_fake_prop" then
-		pnl:AddText( Attacker, Color(255,174,200,255) )
+		pnl:AddLabel( Attacker, Color(255,174,200,255) )
         pnl:AddIcon( "ph_fake_prop" )
-		pnl:AddText( PHX:GetRandomTranslated("DECOY_PROP") or "Decoy Prop" )
+		pnl:AddLabel( PHX:GetRandomTranslated("DECOY_PROP") or "Decoy Prop" )
 	else
-		pnl:AddText( Attacker, color1)
+		pnl:AddLabel( Attacker, color1)
 		pnl:AddIcon( Inflictor )
-		pnl:AddText( Victim, color2 )
+		pnl:AddLabel( Victim, color2 )
 	end
 	
 	-- GameNotice only highlights when handed a Player object, and it only ever
@@ -218,7 +218,7 @@ function GM:AddPlayerAction( ... )
 	local pnl = vgui.Create( "GameNotice", g_DeathNotify )
 
 	for k, v in ipairs({...}) do
-		pnl:AddText( v )
+		pnl:AddLabel( v )
 	end
 	
 	PushNotice( pnl )

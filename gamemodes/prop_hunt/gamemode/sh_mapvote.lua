@@ -99,8 +99,7 @@ local CATEGORY_NAME = PHX.TITLE
 
 local function PHX_MapVote( calling_ply, votetime, should_cancel )
 
-	if IS_PHX then
-	  if not should_cancel then
+	if IS_PHX and not should_cancel then
 		-- PHX.StartMapVote does the dispatch, including the guard against the
 		-- default values, which point straight back at PH:X.
 		if PHX:GetCVar( "ph_use_custom_mapvote_cmd" ) then
@@ -114,7 +113,6 @@ local function PHX_MapVote( calling_ply, votetime, should_cancel )
 			PHX.StartMapVote()
 			return
 		end
-	  end
 	end
 	-- Return to MapVote.
 

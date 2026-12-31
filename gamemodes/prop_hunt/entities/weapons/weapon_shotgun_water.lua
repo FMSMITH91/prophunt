@@ -127,7 +127,7 @@ end
 -- Controls the Reload.
 function SWEP:Reload()
     if SERVER then
-        if !(self:GetOwner():GetActiveWeapon():GetClass() == "weapon_shotgun_water") then return end
+        if self:GetOwner():GetActiveWeapon():GetClass() != "weapon_shotgun_water" then return end
         if self.Reloading || self:GetOwner():GetAmmoCount( "Buckshot" ) == 0 then return end
             
         if self:Clip1() < self.Primary.ClipSize then

@@ -19,7 +19,7 @@ function ENT:Initialize()
 		local IsThereAnyEntLikeMe = ents.FindByClass( self.ClassName )
 		local OnlyEntity = IsThereAnyEntLikeMe[1]
 		
-		if #IsThereAnyEntLikeMe > 0 and (OnlyEntity) and OnlyEntity ~= self then
+		if #IsThereAnyEntLikeMe > 0 and OnlyEntity and OnlyEntity ~= self then
 			print("ph_model_bans: WARNING: DELETING NEWLY-CREATED ph_model_bans ENTITY, ONLY 1 ENTITY PER MAP!")
 			self:Remove()
 		else

@@ -157,13 +157,13 @@ PCR.CustomProp = { "models/props/c.mdl" }
 reopen()
 check("mixed-case banned model: red tile, 'banned' tooltip", table.concat({ tile("models/props_junk/Mixed_Case.mdl") }, " "),
   "120 PCR_CL_TOOLTIP_BANNED")
-check("lowercase banned model: red tile (normal play)", (tile("models/props/banned.mdl")), 120)
-check("custom prop: blue-grey tile (normal play)", (tile("models/props/c.mdl")), 112)
+check("lowercase banned model: red tile (normal play)", tile("models/props/banned.mdl"), 120)
+check("custom prop: blue-grey tile (normal play)", tile("models/props/c.mdl"), 112)
 check("other model: grey tile, model tooltip (normal play)", table.concat({ tile("models/props/a.mdl") }, " "),
   "100 PCR_CL_TOOLTIP_MODEL")
 set("ph_banned_models", 0)
 reopen()
-check("ph_banned_models 0: no red tile (normal play)", (tile("models/props_junk/Mixed_Case.mdl")), 100)
+check("ph_banned_models 0: no red tile (normal play)", tile("models/props_junk/Mixed_Case.mdl"), 100)
 set("ph_banned_models", 1)
 
 print("\n== the editor's save confirmation reaches an editor re-granted the lock ==")

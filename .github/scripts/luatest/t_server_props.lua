@@ -331,7 +331,7 @@ check("round over: living hunter hears a spectator", hear(liveH, spec), true)
 check("round over: living hunter reads a spectator", see(liveH, spec), true)
 PHX.VOICE_IS_END_ROUND = 0
 check("console say reaches players (alltalk 0)", see(liveH, NULL), true)
-check("console say_team: still hidden", (GAMEMODE:PlayerCanSeePlayersChat("hi", true, liveH, NULL)), false)
+check("console say_team: still hidden", GAMEMODE:PlayerCanSeePlayersChat("hi", true, liveH, NULL), false)
 check("NULL listener: false", see(NULL, liveH), false)
 
 print("\n== jump power follows the cvars on every spawn ==")

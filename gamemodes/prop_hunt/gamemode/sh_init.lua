@@ -44,17 +44,15 @@ function PHX:VerboseMsg( text, level )
 	level = math.Clamp( level, 1, maxMsgErrorLevel )
 	local VerboseLevel = GetConVar("phx_verbose"):GetInt()
 	
-	if VerboseLevel > 0 and text then
-		-- Was ErrorKeys[level], ie. table.GetKeys(MsgErrorLevel)[level]. That is
-		-- just `level` for a pure array, but only because pairs() happens to walk
-		-- 1..n in order - it is not required to. Compare the level directly.
-		if level >= VerboseLevel then
-			local lv = MsgErrorLevel[ level ]
-			local realm = Color(231,219,116)
-			if SERVER then realm = Color(137,222,255); end
+	-- Was ErrorKeys[level], ie. table.GetKeys(MsgErrorLevel)[level]. That is
+	-- just `level` for a pure array, but only because pairs() happens to walk
+	-- 1..n in order - it is not required to. Compare the level directly.
+	if VerboseLevel > 0 and text and level >= VerboseLevel then
+		local lv = MsgErrorLevel[ level ]
+		local realm = Color(231,219,116)
+		if SERVER then realm = Color(137,222,255); end
 
-			MsgC( color_white, "[PHX]", lv[2], lv[1] .. " ", realm, text .."\n" )
-		end
+		MsgC( color_white, "[PHX]", lv[2], lv[1] .. " ", realm, text .."\n" )
 	end
 end
 
@@ -257,7 +255,7 @@ if SERVER then
 	--Get Random Translated
 	function PHX:RTranslate( ply, strID )
 		local rStr = GetTranslation (self, ply, strID )
-		if (rStr) and istable(rStr) and !table.IsEmpty(rStr) then
+		if rStr and istable(rStr) and !table.IsEmpty(rStr) then
 			return rStr[math.random(1,#rStr)]
 		end
 		return "error or table=nil"
@@ -307,7 +305,7 @@ end
 -- threw a red Lua error at them on every connect.
 if SERVER then
 	for _,data in ipairs( engine.GetGamemodes() ) do
-		if (data.name) and (string.find(data.name, "fretta")) then
+		if data.name and (string.find(data.name, "fretta")) then
 			MsgN("------------!! WARNING: DEFAULT FRETTA: [".. data.name .."] HAS DETECTED - THIS MAY CAUSE PH:X TO STOP WORKING !!------------")
 			MsgN("Unless if you use other gamemode that is still using fretta, ignore this message but this wont guarantee to make PH:X to work.")
 			MsgN("------------!! Please uninstall any gamemodes/Other Prop Hunt Version that uses fretta otherwise use this gamemode at your own risk! !!------------")
@@ -535,14 +533,12 @@ if CLIENT then
 				pVgui("","label","PHX.TitleFont",section.grid, { "PLUG_NAME_VER", Data.name, Data.version } )
 				pVgui("","label","PHX.MenuCategoryLabel",section.grid, { "PLUG_DESCRIPTION", Data.info } )
 				
-				if ( LocalPlayer():PHXIsStaff() ) then
-					if !table.IsEmpty(Data.settings) then
-						pVgui("","label","PHX.MenuCategoryLabel",section.grid, "PLUGINS_SERVER_SETTINGS" )
-						for _,val in pairs(Data.settings) do
-							pVgui(val[1],val[2],val[3],section.grid,val[4])
-						end
+				if LocalPlayer():PHXIsStaff() and !table.IsEmpty(Data.settings) then
+					pVgui("","label","PHX.MenuCategoryLabel",section.grid, "PLUGINS_SERVER_SETTINGS" )
+					for _,val in pairs(Data.settings) do
+						pVgui(val[1],val[2],val[3],section.grid,val[4])
 					end
-				end      
+				end
 				if !table.IsEmpty(Data.client) then
 					pVgui("","label","PHX.MenuCategoryLabel",section.grid, "PLUGINS_CLIENT_SETTINGS" )
 					for _,val in pairs(Data.client) do

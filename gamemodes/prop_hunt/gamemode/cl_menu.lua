@@ -126,9 +126,9 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 	Available Data type of "typ": 
 		"check", "label", "btn", "slider"
 	]]
-	function PHX.UI:CreateVGUIType( cmd, typ, data, panel, text )
+	function PHX.UI:CreateVGUIType( cvar, typ, data, panel, text )
 		-- do the Action.
-		local CreateMenu = PHX.CLUI[ typ ]( cmd, data, panel, text )
+		local CreateMenu = PHX.CLUI[ typ ]( cvar, data, panel, text )
 		panel:AddItem( CreateMenu )
 	end
 	
@@ -152,7 +152,7 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 		title:SetFont("Trebuchet24")
 		title:SetText("Support Prop Hunt: X!")
 		
-		local title = panel:Add("DLabel")
+		title = panel:Add("DLabel")
 		title:Dock(TOP)
 		title:DockMargin(0,6,0,6)
 		title:SetSize(0,18)
@@ -460,7 +460,7 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 			PHX.UI:CreateVGUIType("", "label", "PHX.MenuCategoryLabel", gridmdl, "PHXM_MODEL_DISABLED")
 			
 			-- this hook is intended to use for custom player model outside from PHX Menu. (like Custom Donator Model window or something).
-			hook.Call("PH_CustomPlayermdlButton", nil, panel, gridmdl, function(cmd,typ,data,panel,text) PHX.UI:CreateVGUIType(cmd,typ,data,panel,text) end)
+			hook.Call("PH_CustomPlayermdlButton", nil, panel, gridmdl, function(cvar,typ,data,grid,text) PHX.UI:CreateVGUIType(cvar,typ,data,grid,text) end)
 			
 			return scroll
 		end
@@ -508,7 +508,7 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 			PHX.UI:CreateVGUIType(nil, "langcombobox", nil, gridpl, nil)
 			PHX.UI:CreateVGUIType("", "btn", {
 			[1] = {"See all available Languages" , 
-			function(self)
+			function()
 				PHX:showLangPreview()
 			end}
 			}, gridpl ,"")
@@ -528,7 +528,7 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 		
         PHX.UI:CreateVGUIType("", "btn", {
 			[1] = {"PHX_TP_ADJUSTVIEW_BTN" ,
-			function(self)
+			function()
 				PHX:TPSAdjust( PHX.UI.MainForm, { x=GetConVar("ph_tpcam_dist"):GetInt(), y=GetConVar("ph_tpcam_right"):GetInt(), z=GetConVar("ph_tpcam_up"):GetInt(), } )
 			end}
 			}, gridpl ,"")
@@ -615,7 +615,7 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
         
 		PHX.UI:CreateVGUIType("", "btn", {
 			[1] = { { "PHXM_ADMIN_TAUNTMODE_MODE", PHX:GetCVar( "ph_custom_taunt_mode" ) },
-			function(self)
+			function(btn)
 				local CusTauntConvar = {
 					[0] = PHX:QTrans("PHXM_ADMIN_TAUNTMODE0"),
 					[1] = PHX:QTrans("PHXM_ADMIN_TAUNTMODE1"),
@@ -627,26 +627,26 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 					net.SendToServer()
 				end
 				
-				self:SetText(CusTauntConvar[PHX:GetCVar( "ph_custom_taunt_mode" )])
+				btn:SetText(CusTauntConvar[PHX:GetCVar( "ph_custom_taunt_mode" )])
 				local state = 0
 				if PHX:GetCVar( "ph_custom_taunt_mode" ) == 0 then
 					state = 1
 					SendTauntCommandState(1)
-					self:SetText(CusTauntConvar[state])
+					btn:SetText(CusTauntConvar[state])
 				elseif PHX:GetCVar( "ph_custom_taunt_mode" ) == 1 then
 					state = 2
 					SendTauntCommandState(2)
-					self:SetText(CusTauntConvar[state])
+					btn:SetText(CusTauntConvar[state])
 				elseif PHX:GetCVar( "ph_custom_taunt_mode" ) == 2 then
 					state = 0
 					SendTauntCommandState(0)
-					self:SetText(CusTauntConvar[state])
+					btn:SetText(CusTauntConvar[state])
 				end
 				
-				self:SizeToContents()
-				self:SetSize(self:GetWide()+16, self:GetTall())
+				btn:SizeToContents()
+				btn:SetSize(btn:GetWide()+16, btn:GetTall())
 			end},
-			[2] = { "PHXM_ADMIN_TAUNTSOPEN", function(self)
+			[2] = { "PHXM_ADMIN_TAUNTSOPEN", function()
 				if !LocalPlayer():Alive() and (LocalPlayer():Team() == TEAM_PROPS or LocalPlayer():Team() == TEAM_HUNTERS) then
 					PHX:ChatInfo(PHX:Translate("PHXM_ADMIN_MUSTALIVE"), "NOTICE")
 					PHX.UI.MainForm:Close()
@@ -779,7 +779,7 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 		PHX.UI:CreateVGUIType("", "label", false, grid, "PHXM_ADMIN_PICKUP_PROPS")
 		PHX.UI:CreateVGUIType("", "btn", {
 			[1] = { { "PHXM_MODE_DEFAULT", PHX:GetCVar( "ph_allow_pickup_object" ) },
-			function(self)
+			function(btn)
 				local modes = {
 					[0] = PHX:QTrans("PHXM_MODE0"),
 					[1] = PHX:QTrans("PHXM_MODE1"),
@@ -792,12 +792,12 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 					net.SendToServer()
 				end
 				
-				local function apply(panel, state)
+				local function apply(state)
 					SendPickupCmdState(state)
-					panel:SetText(modes[state])
+					btn:SetText(modes[state])
 				end
 				
-				self:SetText(modes[PHX:GetCVar( "ph_allow_pickup_object" )])
+				btn:SetText(modes[PHX:GetCVar( "ph_allow_pickup_object" )])
 				local state = 0
 				if PHX:GetCVar( "ph_allow_pickup_object" ) == 0 then
 					state = 1
@@ -808,10 +808,10 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 				elseif PHX:GetCVar( "ph_allow_pickup_object" ) == 3 then
 					state = 0
 				end
-				apply(self,state)
+				apply(state)
 				
-				self:SizeToContents()
-				self:SetSize(self:GetWide()+16, self:GetTall())
+				btn:SizeToContents()
+				btn:SetSize(btn:GetWide()+16, btn:GetTall())
 			end}
 		}, grid ,"")
 		
@@ -852,7 +852,7 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 		PHX.UI:CreateVGUIType("", "label", false, grid, "PHXM_MV_EXPLANATION3")
 		
 		local buttons = {
-			[1] = {"PHXM_MV_START", function(self)
+			[1] = {"PHXM_MV_START", function()
 				if (ulx and ulx ~= nil) then
 					LocalPlayer():ConCommand("ulx map_vote")
 				else
@@ -861,7 +861,7 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 				PHX.UI.MainForm:Close()
 			end
 			},
-			[2] = {"PHXM_MV_STOP", function(self)
+			[2] = {"PHXM_MV_STOP", function()
 				if (ulx and ulx ~= nil) then
 					LocalPlayer():ConCommand("ulx unmap_vote")
 				else
@@ -898,8 +898,8 @@ function PHX.UI.BaseMainMenu(ply, cmd, args)
 	timer.Simple(0.25, function() 
 		if !IsValid(pnlTab) or pnlTab != PHX.UI.PnlTab then return end
 		hook.Call("PH_CustomTabMenu", nil, pnlTab, 
-		function(cmd,typ,data,panel,text) 
-			PHX.UI:CreateVGUIType(cmd,typ,data,panel,text)
+		function(cvar,typ,data,panel,text)
+			PHX.UI:CreateVGUIType(cvar,typ,data,panel,text)
 		end,
 		function(panel, text)
 			PHX.UI.PaintTabButton(panel, text)

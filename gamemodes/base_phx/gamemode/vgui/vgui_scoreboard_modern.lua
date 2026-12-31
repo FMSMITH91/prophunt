@@ -314,7 +314,7 @@ vgui.Register( "PHXScoreRow", PANEL, "Panel" )
 	people most likely to need moderating were the only ones you could not
 	right-click. Each one is now its own small panel with the same menu.
 ---------------------------------------------------------*/
-local PANEL = {}
+PANEL = {}
 
 function PANEL:Init()
 
@@ -393,7 +393,7 @@ vgui.Register( "PHXSpectatorChip", PANEL, "Panel" )
 /*---------------------------------------------------------
 	PHXSpectatorBar - the footer strip of spectator chips
 ---------------------------------------------------------*/
-local PANEL = {}
+PANEL = {}
 
 function PANEL:Init()
 	self.Chips  = {}
@@ -490,7 +490,7 @@ vgui.Register( "PHXSpectatorBar", PANEL, "Panel" )
 /*---------------------------------------------------------
 	PHXScoreTeam - one team card
 ---------------------------------------------------------*/
-local PANEL = {}
+PANEL = {}
 
 function PANEL:Init()
 
@@ -663,7 +663,7 @@ vgui.Register( "PHXScoreTeam", PANEL, "Panel" )
 /*---------------------------------------------------------
 	PHXScoreboardModern - the board itself
 ---------------------------------------------------------*/
-local PANEL = {}
+PANEL = {}
 
 AccessorFunc( PANEL, "m_iRowHeight", "RowHeight" )
 

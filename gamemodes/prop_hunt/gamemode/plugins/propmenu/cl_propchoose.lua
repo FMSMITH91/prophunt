@@ -113,7 +113,7 @@ function PCR:MainWindow()
     -- container of top panel --	
     local font = "Trebuchet24"
     local font2 = "HudHintTextLarge"
-    f.panel.PaintOver = function(self,w,h)
+    f.panel.PaintOver = function(_,w,h)
         if f.uselimit <= -1 then str = PHX:Translate("PCR_UNLIMIT_TEXT") end
         if f.uselimit > 0 then str = tostring(f.uselimit) end
     

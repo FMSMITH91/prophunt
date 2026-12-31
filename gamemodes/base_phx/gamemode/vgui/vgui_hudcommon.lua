@@ -38,15 +38,14 @@ function PANEL:PerformLayout()
 	
 	end
 	self:SetSize( x, tallest )
-	else
-		// todo.
 	end
+	// todo: a vertical bar is not laid out yet.
 
 end
 
 derma.DefineControl( "DHudBar", "", PANEL, "HudBase" )
 
-local PANEL = {}
+PANEL = {}
 AccessorFunc( PANEL, "m_ValueFunction", 	"ValueFunction" )
 AccessorFunc( PANEL, "m_ColorFunction", 	"ColorFunction" )
 
@@ -75,7 +74,7 @@ end
 derma.DefineControl( "DHudUpdater", "A HUD Element", PANEL, "DHudElement" )
 
 
-local PANEL = {}
+PANEL = {}
 AccessorFunc( PANEL, "m_Function", 	"Function" )
 
 /*---------------------------------------------------------

@@ -507,9 +507,7 @@ function GM:PlayerShouldTakeDamage( ply, attacker )
 	if ( GAMEMODE.NoPlayerSelfDamage && IsValid( attacker ) && ply == attacker ) then return false end
 	if ( GAMEMODE.NoPlayerDamage ) then return false end
 	
-	if ( GAMEMODE.NoPlayerTeamDamage && IsValid( attacker ) ) then
-		if ( attacker.Team && ply:Team() == attacker:Team() && ply != attacker ) then return false end
-	end
+	if GAMEMODE.NoPlayerTeamDamage && IsValid( attacker ) && attacker.Team && ply:Team() == attacker:Team() && ply != attacker then return false end
 	
 	if ( IsValid( attacker ) && attacker:IsPlayer() && GAMEMODE.NoPlayerPlayerDamage ) then return false end
 	if ( IsValid( attacker ) && !attacker:IsPlayer() && GAMEMODE.NoNonPlayerPlayerDamage ) then return false end

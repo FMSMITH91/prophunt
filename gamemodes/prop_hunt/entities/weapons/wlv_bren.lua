@@ -68,7 +68,7 @@ SWEP.Primary.KickHorizontal	= 0.35
 -- SWEP.Primary.Delay		= 0.12
 
 -- Misc
-SWEP.Gun					= ("wlv_bren")
+SWEP.Gun					= "wlv_bren"
 SWEP.MuzzleAttachment		= "1"
 SWEP.ShellEjectAttachment	= "2"
 SWEP.AdminSpawnable			= false
@@ -172,12 +172,10 @@ if SWEP.BaseMode == "m9k" then
 		SWEP.WElements 				= mode[SWEP.BaseMode].el
 	end
 
-	if (GetConVar(SWEP.Gun.."_allowed")) ~= nil then
-		if not (GetConVar(SWEP.Gun.."_allowed"):GetBool()) then 
-			SWEP.Base 			= "bobs_blacklisted" 
-			SWEP.PrintName 		= SWEP.Gun 
-			return 
-		end
+	if (GetConVar(SWEP.Gun.."_allowed")) ~= nil and not (GetConVar(SWEP.Gun.."_allowed"):GetBool()) then
+		SWEP.Base 			= "bobs_blacklisted"
+		SWEP.PrintName 		= SWEP.Gun
+		return
 	end
 	
 	-- Base that will be used
@@ -192,10 +190,8 @@ if SWEP.BaseMode == "m9k" then
 		end
 	end
 
-	if GetConVar("M9KUniqueSlots") != nil then
-		if not (GetConVar("M9KUniqueSlots"):GetBool()) then 
-			SWEP.SlotPos = 3
-		end
+	if GetConVar("M9KUniqueSlots") != nil and not (GetConVar("M9KUniqueSlots"):GetBool()) then
+		SWEP.SlotPos = 3
 	end
 	
 elseif SWEP.BaseMode == "tfa" then

@@ -68,63 +68,61 @@ function ENT:makeEntity()
 	
 	local mdl = self.EntModel
     
-    if (Chance and Chance > 0) and (math.random() < Chance or Chance >= 1.0) then
-		if (SpawnToEnt) and !table.IsEmpty(SpawnToEnt) then
-			
-			if (SpawnRandom) then table.Shuffle( SpawnToEnt ) end
-			
-			if MaxType == 2 then
-				Max = math.Round( #SpawnToEnt * Max )
-			elseif MaxType <= 0 then
-				Max = 0
-			end
-			
-			if Max > 0 then Max = math.random(1, Max) end
+	if (Chance and Chance > 0) and (math.random() < Chance or Chance >= 1.0) and SpawnToEnt and !table.IsEmpty(SpawnToEnt) then
 
-			local count=0
-			for _,targEnt in pairs( SpawnToEnt ) do
+		if (SpawnRandom) then table.Shuffle( SpawnToEnt ) end
+
+		if MaxType == 2 then
+			Max = math.Round( #SpawnToEnt * Max )
+		elseif MaxType <= 0 then
+			Max = 0
+		end
+
+		if Max > 0 then Max = math.random(1, Max) end
+
+		local count=0
+		for _,targEnt in pairs( SpawnToEnt ) do
+
+			count=count+1
+			if Max > 0 and count > Max then break end
+
+			local pos = targEnt:GetPos()
 			
-				count=count+1
-				if Max > 0 and count > Max then break end
-			
-				local pos = targEnt:GetPos()
-				
-				-- Don't spawn if some decoys spawned near 32 units nearby
-				-- NOTE: 'continue' here only skipped one nearby entity, it never
-				-- stopped the decoy below from being spawned. Use a flag instead.
-				local blocked = false
-				for _,v in ipairs( ents.FindInSphere( pos, 32 ) ) do
-					if IsValid(v) and DontSpawn[v:GetClass()] then
-						PHX:VerboseMsg("[Decoy Spawner] I was trying to spawn decoy but there was prop or decoy near ".. tostring(v:GetPos())..", Surpressing!\n", 2)
-						blocked = true
-						break
-					end
+			-- Don't spawn if some decoys spawned near 32 units nearby
+			-- NOTE: 'continue' here only skipped one nearby entity, it never
+			-- stopped the decoy below from being spawned. Use a flag instead.
+			local blocked = false
+			for _,v in ipairs( ents.FindInSphere( pos, 32 ) ) do
+				if IsValid(v) and DontSpawn[v:GetClass()] then
+					PHX:VerboseMsg("[Decoy Spawner] I was trying to spawn decoy but there was prop or decoy near ".. tostring(v:GetPos())..", Surpressing!\n", 2)
+					blocked = true
+					break
 				end
-				if blocked then continue end
-				
-				local decoy = ents.Create( "ph_fake_prop" )
-				if !IsValid( decoy ) then continue end
-				decoy:SetKeyValue( "health", tostring(math.random(5,50)) )
-				decoy:SetPos( pos )
-				
-				decoy:Spawn()
-				
-				if (TakeModelFromMap) then
-					decoy:TakeModelFromMap()
-				elseif isstring(mdl) and mdl ~= "" then
-					-- ChangeModel copies from an entity; this is a model path.
-					-- With no model keyvalue the decoy keeps its Kleiner model.
-					util.PrecacheModel(mdl)
-					decoy:SetModel(mdl)
-				end
-				-- Set Pos again
-				decoy:SetPos( decoy:GetPos() - Vector(0,0,decoy:OBBMins().z) )
-				decoy:SetAngles( Angle(0, AngleRand().y, 0) )
-				
-				decoy:PhysicsInit(SOLID_BBOX) --decoy:SetSolid(SOLID_BBOX)
-				decoy:SetMoveType(MOVETYPE_NONE)
-				decoy:Activate()
 			end
+			if blocked then continue end
+			
+			local decoy = ents.Create( "ph_fake_prop" )
+			if !IsValid( decoy ) then continue end
+			decoy:SetKeyValue( "health", tostring(math.random(5,50)) )
+			decoy:SetPos( pos )
+			
+			decoy:Spawn()
+			
+			if (TakeModelFromMap) then
+				decoy:TakeModelFromMap()
+			elseif isstring(mdl) and mdl ~= "" then
+				-- ChangeModel copies from an entity; this is a model path.
+				-- With no model keyvalue the decoy keeps its Kleiner model.
+				util.PrecacheModel(mdl)
+				decoy:SetModel(mdl)
+			end
+			-- Set Pos again
+			decoy:SetPos( decoy:GetPos() - Vector(0,0,decoy:OBBMins().z) )
+			decoy:SetAngles( Angle(0, AngleRand().y, 0) )
+
+			decoy:PhysicsInit(SOLID_BBOX) --decoy:SetSolid(SOLID_BBOX)
+			decoy:SetMoveType(MOVETYPE_NONE)
+			decoy:Activate()
 		end
 	end
     

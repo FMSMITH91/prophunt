@@ -1,5 +1,5 @@
 concommand.Add( "pcr_debug_model_list",function( ply )
-	if ( (game.IsDedicated() and ply == NULL) ) then
+	if ( game.IsDedicated() and ply == NULL ) then
 		PrintTable(PCR.PropList)
 	elseif ( IsValid( ply ) ) then
 		if ( ply:PHXIsStaff() ) then

@@ -108,9 +108,9 @@ function GM:HUDPaint()
 	
 end
 
-function GM:UpdateHUD_WaitForPlayers( InRound )
+function GM:UpdateHUD_WaitForPlayers( bInRound )
 
-	if ( InRound && Alive ) then
+	if ( bInRound && Alive ) then
 		GAMEMODE:AddWaitForPlayersText()
 	end
 
@@ -120,14 +120,14 @@ function GM:AddWaitForPlayersText()
 
 	local WaitText = vgui.Create( "DHudElement" );
 		WaitText:SizeToContents()
-		WaitText.Think = function(self)
-			self:SetText( PHX:SBTranslate( "HUD_WAITPLY", "Waiting for players..." ) )
+		WaitText.Think = function(pnl)
+			pnl:SetText( PHX:SBTranslate( "HUD_WAITPLY", "Waiting for players..." ) )
 		end
 	GAMEMODE:AddHUDItem( WaitText, 8 )
 
 end
 
-function GM:UpdateHUD_RoundResult( RoundResult, Alive )
+function GM:UpdateHUD_RoundResult( result, bAlive )
 
 	local txt = GetGlobalString( "RRText" )
 	
@@ -135,11 +135,11 @@ function GM:UpdateHUD_RoundResult( RoundResult, Alive )
 	local propTeam = GetGlobalInt( "RoundResult", 0 )
 	
 	-- doesn't required but we'll keep this.
-	if ( type( RoundResult ) == "number" ) && ( team.GetAllTeams()[ RoundResult ] && txt == "" ) then
-		local TeamName = team.GetName( RoundResult )
+	if ( type( result ) == "number" ) && ( team.GetAllTeams()[ result ] && txt == "" ) then
+		local TeamName = team.GetName( result )
 		if ( TeamName ) then txt = TeamName .. " Wins!" end
-	elseif ( type( RoundResult ) == "Player" && IsValid( RoundResult ) && txt == "" ) then
-		txt = RoundResult:Name() .. " Wins!"
+	elseif ( type( result ) == "Player" && IsValid( result ) && txt == "" ) then
+		txt = result:Name() .. " Wins!"
 	end
 
 	local RespawnText = vgui.Create( "DHudElement" );
@@ -150,19 +150,19 @@ function GM:UpdateHUD_RoundResult( RoundResult, Alive )
 
 end
 
-function GM:UpdateHUD_Observer( bWaitingToSpawn, InRound, ObserveMode, ObserveTarget )
+function GM:UpdateHUD_Observer( bWaitingToSpawn, bInRound, mode, target )
 
 	local lbl = nil
 	local txt = nil
 	local col = Color( 255, 255, 255 );
 
-	if ( IsValid( ObserveTarget ) && ObserveTarget:IsPlayer() && ObserveTarget != LocalPlayer() && ObserveMode != OBS_MODE_ROAMING ) then
+	if ( IsValid( target ) && target:IsPlayer() && target != LocalPlayer() && mode != OBS_MODE_ROAMING ) then
 		lbl = PHX:FTranslate("HUD_SPECTATING") or "SPECTATING"
-		txt = ObserveTarget:Nick()
-		col = team.GetColor( ObserveTarget:Team() );
+		txt = target:Nick()
+		col = team.GetColor( target:Team() );
 	end
 	
-	if ( ObserveMode == OBS_MODE_DEATHCAM || ObserveMode == OBS_MODE_FREEZECAM ) then
+	if ( mode == OBS_MODE_DEATHCAM || mode == OBS_MODE_FREEZECAM ) then
 		txt = PHX:FTranslate("HUD_YOUDIED") or "You Died!"
 	end
 	
@@ -176,13 +176,13 @@ function GM:UpdateHUD_Observer( bWaitingToSpawn, InRound, ObserveMode, ObserveTa
 	end
 
 	
-	GAMEMODE:UpdateHUD_Dead( bWaitingToSpawn, InRound )
+	GAMEMODE:UpdateHUD_Dead( bWaitingToSpawn, bInRound )
 
 end
 
-function GM:UpdateHUD_Dead( bWaitingToSpawn, InRound )
+function GM:UpdateHUD_Dead( bWaitingToSpawn, bInRound )
 
-	if ( !InRound && GAMEMODE.RoundBased ) then
+	if ( !bInRound && GAMEMODE.RoundBased ) then
 	
 		-- Before the first round. Not "waiting for players": a round held for
 		-- players sets RoundWaitingToStart, which RefreshHUD shows instead.
@@ -206,7 +206,7 @@ function GM:UpdateHUD_Dead( bWaitingToSpawn, InRound )
 	end
 	
 	--[[
-	if ( InRound ) then
+	if ( bInRound ) then
 	
 		local RoundTimer = vgui.Create( "DHudCountdown" );
 			RoundTimer:SizeToContents()
@@ -225,7 +225,7 @@ function GM:UpdateHUD_Dead( bWaitingToSpawn, InRound )
 	
 	-- This should show on dead players too	
 	
-	if ( InRound ) then 
+	if ( bInRound ) then
 	
 		local TeamIndicator_Name_AddString = PHX:FTranslate("HUD_DEAD") or "(DEAD) "
 		local phxTeamText = PHX:TranslateName( LocalPlayer():Team() )
@@ -270,7 +270,7 @@ function GM:UpdateHUD_Dead( bWaitingToSpawn, InRound )
 
 end
 
-function GM:UpdateHUD_Alive( InRound )
+function GM:UpdateHUD_Alive( bInRound )
 
 	if ( GAMEMODE.RoundBased || GAMEMODE.TeamBased ) then
 	

@@ -15,11 +15,9 @@ net.Receive("PCR.TheServerGameContents", function()
 	
 	local games = engine.GetGames()
 	for _,v in pairs(games) do
-		if tblGames[v.folder] and tblGames[v.folder] ~= nil then
-			if !v.mounted then -- add subfix if any game contents aren't mounted by client.
-				--tblGames[v.folder] = v.title .. " [Not Mounted]"
-				tblGames[v.folder] = PHX:FTranslate("PHZ_pcr_fb_notmounted", v.title)
-			end
+		if tblGames[v.folder] and tblGames[v.folder] ~= nil and !v.mounted then -- add subfix if any game contents aren't mounted by client.
+			--tblGames[v.folder] = v.title .. " [Not Mounted]"
+			tblGames[v.folder] = PHX:FTranslate("PHZ_pcr_fb_notmounted", v.title)
 		end
 	end
 	

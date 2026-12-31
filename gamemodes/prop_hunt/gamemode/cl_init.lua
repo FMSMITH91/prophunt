@@ -103,9 +103,9 @@ local DefaultKeysTut = {
 }
 
 -- // local functions \\
-local function DrawWaypointMarker( pl, matMarker, pointer, entToFind, offset )
+local function DrawWaypointMarker( pl, matMarker, matPointer, entToFind, offset )
 
-	local offset = Vector( 0, 0, offset ) --45
+	offset = Vector( 0, 0, offset ) --45
 	local ang = pl:EyeAngles()
 	
 	local w = ScrW()
@@ -131,7 +131,7 @@ local function DrawWaypointMarker( pl, matMarker, pointer, entToFind, offset )
 					local rad = math.atan2(poscr.y-cY, poscr.x-cX)
 					local deg = 0 - math.Round(math.deg( rad ))
 					surface.SetDrawColor(255,255,255,255)
-					surface.SetTexture(surface.GetTextureID( pointer ))
+					surface.SetTexture(surface.GetTextureID( matPointer ))
 					surface.DrawTexturedRectRotated(math.cos(rad)*r+cX, math.sin(rad)*r+cY,64,64,deg+90)
 				end
 				
@@ -282,15 +282,15 @@ function GM:ShowTeam()
 			
 				local btn = TeamPanel:AddSelectButton( strName, func )
 				btn.m_colBackground = TeamInfo.Color
-				btn.Think = function( self ) 
-					self:SetText( Format( "%s (%i)", strName, team.NumPlayers( ID ) ))
+				btn.Think = function( pnl )
+					pnl:SetText( Format( "%s (%i)", strName, team.NumPlayers( ID ) ))
 					--[[ if ID ~= TEAM_SPECTATOR then
-						self:SetDisabled( GAMEMODE:TeamHasEnoughPlayers( ID ) ) 
+						pnl:SetDisabled( GAMEMODE:TeamHasEnoughPlayers( ID ) )
 					end ]]
 					-- Your own team stays disabled here: a one-off SetDisabled(true)
 					-- after building was overwritten by this on the next frame.
 					local lp = LocalPlayer()
-					self:SetDisabled( IsValid( lp ) && ( lp:Team() == ID || GAMEMODE:CustomTeamHasEnoughPlayers( ID, lp ) ) )
+					pnl:SetDisabled( IsValid( lp ) && ( lp:Team() == ID || GAMEMODE:CustomTeamHasEnoughPlayers( ID, lp ) ) )
 				end
 				
 			end
@@ -327,15 +327,13 @@ end
 local function tptoggle( ply )
     if ply:Alive() and ply:Team() == TEAM_HUNTERS and PHX:GetCVar( "ph_enable_thirdperson" ) then
         if !tpOn then tpOn = true else tpOn = false end
-        PHX:CenterPrint( (tpOn and "CL_THIRDPERSON_ENABLED" or "CL_THIRDPERSON_DISABLED"), color_white )
+        PHX:CenterPrint( tpOn and "CL_THIRDPERSON_ENABLED" or "CL_THIRDPERSON_DISABLED", color_white )
     end
 end
 concommand.Add("ph_toggle_tp", tptoggle)
 hook.Add("PlayerButtonDown", "PHX.EnableThirdPerson", function(ply,btn)
-    if (IsFirstTimePredicted()) then
-        if btn == GetConVar( "ph_thirdperson_key" ):GetInt() then
-            tptoggle( ply )
-        end
+    if IsFirstTimePredicted() and btn == GetConVar( "ph_thirdperson_key" ):GetInt() then
+        tptoggle( ply )
     end
 end)
 
@@ -397,9 +395,9 @@ function GM:CalcView(pl, origin, angles, fov)
 	 			view.vm_origin, view.vm_angles = func(wep, origin*1, angles*1)
 	 		end
 	 		 
-	 		local func = wep.CalcView 
-	 		if func then 
-	 			view.origin, view.angles, view.fov = func(wep, pl, origin*1, angles*1, fov)
+	 		local calcView = wep.CalcView
+	 		if calcView then
+	 			view.origin, view.angles, view.fov = calcView(wep, pl, origin*1, angles*1, fov)
 	 		end 
 	 	end
 		
@@ -524,10 +522,8 @@ local ply = LocalPlayer()
 				trace.filter = filter
 			
 				local trace2 = util.TraceLine(trace)
-				if trace2.Entity && trace2.Entity:IsValid() then
-					if PHX:IsUsablePropEntity( trace2.Entity:GetClass() ) then
-						color = getIndicColor( trace2, color_white, IndicatorColor.ok, IndicatorColor.no )
-					end
+				if trace2.Entity && trace2.Entity:IsValid() && PHX:IsUsablePropEntity( trace2.Entity:GetClass() ) then
+					color = getIndicColor( trace2, color_white, IndicatorColor.ok, IndicatorColor.no )
 				end
 			elseif LocalPlayer():Team() == TEAM_HUNTERS then
 				
@@ -619,12 +615,12 @@ function GM:HUDDrawTargetID()
 	
 	y = y + h + 5
 	
-	local text = trace.Entity:Health().."%"
-	local font = "TargetIDSmall"
+	text = trace.Entity:Health().."%"
+	font = "TargetIDSmall"
 	
 	surface.SetFont(font)
-	local w, h = surface.GetTextSize(text)
-	local x = MouseX - w / 2
+	w, h = surface.GetTextSize(text)
+	x = MouseX - w / 2
 	
 	draw.SimpleText(text, font, x + 1, y + 1, Color(0, 0, 0, 120))
 	draw.SimpleText(text, font, x + 2, y + 2, Color(0, 0, 0, 50))
@@ -662,32 +658,29 @@ end)
 local function drawPropSelectHalos()
 	local halocol = IndicatorColor.ok
 	
-	if PHX:GetCLCVar( "ph_cl_halos" ) and GetGlobalBool("InRound", false) then
-		-- Something to tell if the prop is selectable
-		if LocalPlayer():Team() == TEAM_PROPS && LocalPlayer():Alive() then
+	-- Something to tell if the prop is selectable
+	if PHX:GetCLCVar( "ph_cl_halos" ) and GetGlobalBool("InRound", false) and LocalPlayer():Team() == TEAM_PROPS && LocalPlayer():Alive() then
+
+		local trace = {}
 		
-			local trace = {}
-			
             trace = GAMEMODE.ViewCam:CommonCamCollEnabledView( LocalPlayer():EyePos(), LocalPlayer():EyeAngles(), cHullz )
-			
-			local filter = {} -- We need to filter out players and the ph_prop.
+
+		local filter = {} -- We need to filter out players and the ph_prop.
             
-			table.Add(filter, ents.FindByClass("ph_prop"))
+		table.Add(filter, ents.FindByClass("ph_prop"))
             table.Add(filter, player.GetAll())
-			
-			trace.filter = filter
-			
-			local trace2 = util.TraceLine(trace) 
-			if trace2.Entity && trace2.Entity:IsValid() && PHX:IsUsablePropEntity(trace2.Entity:GetClass()) then
-				local ent_table = {}
-				table.insert(ent_table, trace2.Entity)
+
+		trace.filter = filter
+
+		local trace2 = util.TraceLine(trace)
+		if trace2.Entity && trace2.Entity:IsValid() && PHX:IsUsablePropEntity(trace2.Entity:GetClass()) then
+			local ent_table = {}
+			table.insert(ent_table, trace2.Entity)
                 
                 halocol = getIndicColor( trace2, color_white, IndicatorColor.ok, IndicatorColor.no ) --fallback is unused but just for failsafe.
                 
-				halo.Add(ent_table, halocol, 1.2, 1.2, 1, true, true)
-			end
+			halo.Add(ent_table, halocol, 1.2, 1.2, 1, true, true)
 		end
-		
 	end
 end
 hook.Add("PreDrawHalos", "PHX.drawPropSelectHalos", drawPropSelectHalos)
@@ -741,146 +734,144 @@ function PHX:ShowTutorPopup()
 
 	if (not IsValid(LocalPlayer())) then return end
 
-	if self:GetCLCVar( "ph_show_tutor_control" ) && LocalPlayer():Alive() && (LocalPlayer():Team() == TEAM_PROPS or LocalPlayer():Team() == TEAM_HUNTERS) then
-	
-		if curshow <= 4 then
+	if self:GetCLCVar( "ph_show_tutor_control" ) && LocalPlayer():Alive() && (LocalPlayer():Team() == TEAM_PROPS or LocalPlayer():Team() == TEAM_HUNTERS) &&
+		curshow <= 4 then
+
+		-- Increment Height Hack
+		local incH = 0
+
+		local xNotify = vgui.Create( "DNotify" )
+		xNotify:SetPos( ScrW() - 300 , 60 )
+		xNotify:SetSize( 256, 56 )
+		if LocalPlayer():Team() == TEAM_HUNTERS then
+			xNotify:SetLife( math.Round( PHX:GetCVar( "ph_hunter_blindlock_time" ) * 0.75 ) )
+		elseif LocalPlayer():Team() == TEAM_PROPS then
+			xNotify:SetLife( math.Round( PHX:GetCVar( "ph_hunter_blindlock_time" ) * 0.5 ) )
+		end
+
+		local bg = xNotify:Add("DPanel")
+		bg:Dock( FILL )
+		bg:SetBackgroundColor( Color( 16, 16, 16, 200 ) )
+
+		local gr = bg:Add("DGrid")
+		gr:SetPos(4,4)
+		gr:SetCols(1)
+		gr:SetColWide(xNotify:GetWide()-8)
+		gr:SetRowHeight(32)
+
+		local function createItems( w,h,key,text,iH )
+			local p = vgui.Create("DPanel")
+			p:SetSize(w,h)
+			p:SetPaintBackground(false)
 			
-			-- Increment Height Hack
-			local incH = 0
+			local pKey = p:Add("DPanel")
+			pKey:Dock(LEFT)
+			pKey:DockMargin(0,2,0,2)
+			pKey:SetWidth(42)
+			pKey:SetBackgroundColor(Color(64,64,64,220))
 			
-			local xNotify = vgui.Create( "DNotify" )
-			xNotify:SetPos( ScrW() - 300 , 60 )
-			xNotify:SetSize( 256, 56 )
-			if LocalPlayer():Team() == TEAM_HUNTERS then
-				xNotify:SetLife( math.Round( PHX:GetCVar( "ph_hunter_blindlock_time" ) * 0.75 ) )
-			elseif LocalPlayer():Team() == TEAM_PROPS then
-				xNotify:SetLife( math.Round( PHX:GetCVar( "ph_hunter_blindlock_time" ) * 0.5 ) )
-			end
+			local Key = pKey:Add("DLabel")
+			Key:Dock(FILL)
+			Key:SetContentAlignment(5)
+			Key:SetText( key )
+			Key:SetFont( "GModNotify" )
 			
-			local bg = xNotify:Add("DPanel")
-			bg:Dock( FILL )
-			bg:SetBackgroundColor( Color( 16, 16, 16, 200 ) )
+			local label = p:Add("DLabel")
+			label:Dock(FILL)
+			label:DockMargin(8,0,0,0)
+			label:SetText( self:FTranslate( text ) )
+			label:SetFont("PHX.TopBarFont")
+			label:SetWrap(true)
+			label:SetTextColor(color_white)
 			
-			local gr = bg:Add("DGrid")
-			gr:SetPos(4,4)
-			gr:SetCols(1)
-			gr:SetColWide(xNotify:GetWide()-8)
-			gr:SetRowHeight(32)
-			
-			local function createItems( w,h,key,text,iH )
-				local p = vgui.Create("DPanel")
-				p:SetSize(w,h)
-				p:SetPaintBackground(false)
-				
-				local pKey = p:Add("DPanel")
-				pKey:Dock(LEFT)
-				pKey:DockMargin(0,2,0,2)
-				pKey:SetWidth(42)
-				pKey:SetBackgroundColor(Color(64,64,64,220))
-				
-				local Key = pKey:Add("DLabel")
-				Key:Dock(FILL)
-				Key:SetContentAlignment(5)
-				Key:SetText( key )
-				Key:SetFont( "GModNotify" )
-				
-				local label = p:Add("DLabel")
-				label:Dock(FILL)
-				label:DockMargin(8,0,0,0)
-				label:SetText( self:FTranslate( text ) )
-				label:SetFont("PHX.TopBarFont")
-				label:SetWrap(true)
-				label:SetTextColor(color_white)
-				
-				return p
-			end
-			
-			local grW,grH = gr:GetColWide(),gr:GetRowHeight()
-			
-			local Header = vgui.Create("DLabel")
-			Header:SetSize(grW,grH)
-			Header:SetContentAlignment(2)
-			Header:SetText( PHX:FTranslate( "NOTIFY_HEADER_TITLE" ) )
-			Header:SetFont( "RobotoInfo" )
-			gr:AddItem(Header)
+			return p
+		end
+
+		local grW,grH = gr:GetColWide(),gr:GetRowHeight()
+
+		local Header = vgui.Create("DLabel")
+		Header:SetSize(grW,grH)
+		Header:SetContentAlignment(2)
+		Header:SetText( PHX:FTranslate( "NOTIFY_HEADER_TITLE" ) )
+		Header:SetFont( "RobotoInfo" )
+		gr:AddItem(Header)
+		incH=incH+32
+
+		local TeamHeaderPanel = vgui.Create("DPanel")
+		TeamHeaderPanel:SetSize( grW, grH-4 )
+		TeamHeaderPanel:SetBackgroundColor( team.GetColor(LocalPlayer():Team()) )
+
+		local TeamHeader = TeamHeaderPanel:Add("DLabel")
+		TeamHeader:Dock(FILL)
+		TeamHeader:SetContentAlignment(5)
+		--TeamHeader:SetText( PHX:FTranslate("MISC_TEAM_NAME", team.GetName( LocalPlayer():Team() ):upper()) )
+		TeamHeader:SetText( PHX:FTranslate("MISC_TEAM_NAME", self:TranslateName( LocalPlayer():Team() ):upper()) )
+		TeamHeader:SetFont( "GModNotify" )
+		TeamHeader:SetTextColor(color_white)
+
+		gr:AddItem(TeamHeaderPanel)
+		incH=incH+32
+
+		for cv,text in pairs(DefaultKeysTut[LocalPlayer():Team()].ConVars) do
+			-- A key cleared in the binder is 0, which has no name.
+			local var = ( input.GetKeyName( GetConVar(cv):GetInt() ) or "?" ):upper()
+			local item = createItems(grW,grH,var,text)
 			incH=incH+32
+			gr:AddItem( item )
+		end
+		for id,text in pairs(DefaultKeysTut[LocalPlayer():Team()].Default) do
+			local var = id:upper()
+			if (string.find(id, "^KEY_")) then -- if a string *starts* with "KEY_" will be translated. This especially for LMB and RMB keys.
+				var = self:FTranslate(id):upper()
+			end
+			local item = createItems(grW,grH,var,text)
 			
-			local TeamHeaderPanel = vgui.Create("DPanel")
-			TeamHeaderPanel:SetSize( grW, grH-4 )
-			TeamHeaderPanel:SetBackgroundColor( team.GetColor(LocalPlayer():Team()) )
-			
-			local TeamHeader = TeamHeaderPanel:Add("DLabel")
-			TeamHeader:Dock(FILL)
-			TeamHeader:SetContentAlignment(5)
-			--TeamHeader:SetText( PHX:FTranslate("MISC_TEAM_NAME", team.GetName( LocalPlayer():Team() ):upper()) )
-			TeamHeader:SetText( PHX:FTranslate("MISC_TEAM_NAME", self:TranslateName( LocalPlayer():Team() ):upper()) )
-			TeamHeader:SetFont( "GModNotify" )
-			TeamHeader:SetTextColor(color_white)
-			
-			gr:AddItem(TeamHeaderPanel)
 			incH=incH+32
-			
-			for cv,text in pairs(DefaultKeysTut[LocalPlayer():Team()].ConVars) do
-				-- A key cleared in the binder is 0, which has no name.
-				local var = ( input.GetKeyName( GetConVar(cv):GetInt() ) or "?" ):upper()
-				local item = createItems(grW,grH,var,text)
-				incH=incH+32
-				gr:AddItem( item )
-			end
-			for id,text in pairs(DefaultKeysTut[LocalPlayer():Team()].Default) do
-				local var = id:upper()
-				if (string.find(id, "^KEY_")) then -- if a string *starts* with "KEY_" will be translated. This especially for LMB and RMB keys.
-					var = self:FTranslate(id):upper()
-				end
-				local item = createItems(grW,grH,var,text)
-				
-				incH=incH+32
-				gr:AddItem( item )
-			end
-			--[[ Usage: 
-				list.Set("PHX.ControlHintList",  KEY_F7, 			 { team = TEAM_PROPS or 2, type = "number",  text = "TRANSLATION_ID_HERE" }) --Number
-				list.Set("PHX.ControlHintList", "ph_my_default_key", { team = TEAM_HUNTERS or 1, type = "convar",  text = "TRANSLATION_ID_HERE" }) --ConVar
-				list.Set("PHX.ControlHintList", "KEYHINT_CUSTOM", 	 { team = TEAM_PROPS or 2, type = "default", text = "TRANSLATION_ID_HERE" }) --Default, KEYHINT_CUSTOM can be Translation ID
-			]]
-			for eId,eData in pairs(list.Get("PHX.ControlHintList")) do
-				local var = "?"
-				local text = "Unknown"
-				local Team = 2
-				if eData.type and eData.type ~= nil then
-					if eData.type == "number" then
-						var = ( input.GetKeyName(eId) or "?" ):upper()
-					elseif eData.type == "convar" then
-						-- An addon can name a ConVar that does not exist.
-						local cvar = GetConVar( eId )
-						if cvar then var = ( input.GetKeyName( cvar:GetInt() ) or "?" ):upper() end
-					elseif eData.type == "default" then
-						-- Was string.find(id, ...): `id` belongs to the loop above
-						-- and is scoped to it, so here it resolved to a nil global
-						-- and every "default" entry killed this popup.
-						if isstring(eId) and string.find(eId, "^KEY_") then
-							var = PHX:FTranslate(eId):upper()
-						else
-							var = tostring(eId):upper()
-						end
+			gr:AddItem( item )
+		end
+		--[[ Usage:
+			list.Set("PHX.ControlHintList",  KEY_F7, 			 { team = TEAM_PROPS or 2, type = "number",  text = "TRANSLATION_ID_HERE" }) --Number
+			list.Set("PHX.ControlHintList", "ph_my_default_key", { team = TEAM_HUNTERS or 1, type = "convar",  text = "TRANSLATION_ID_HERE" }) --ConVar
+			list.Set("PHX.ControlHintList", "KEYHINT_CUSTOM", 	 { team = TEAM_PROPS or 2, type = "default", text = "TRANSLATION_ID_HERE" }) --Default, KEYHINT_CUSTOM can be Translation ID
+		]]
+		for eId,eData in pairs(list.Get("PHX.ControlHintList")) do
+			local var = "?"
+			local text = "Unknown"
+			local Team = 2
+			if eData.type and eData.type ~= nil then
+				if eData.type == "number" then
+					var = ( input.GetKeyName(eId) or "?" ):upper()
+				elseif eData.type == "convar" then
+					-- An addon can name a ConVar that does not exist.
+					local cvar = GetConVar( eId )
+					if cvar then var = ( input.GetKeyName( cvar:GetInt() ) or "?" ):upper() end
+				elseif eData.type == "default" then
+					-- Was string.find(id, ...): `id` belongs to the loop above
+					-- and is scoped to it, so here it resolved to a nil global
+					-- and every "default" entry killed this popup.
+					if isstring(eId) and string.find(eId, "^KEY_") then
+						var = PHX:FTranslate(eId):upper()
+					else
+						var = tostring(eId):upper()
 					end
-					if eData.team and eData.team ~= nil then Team = eData.team end
-					if eData.text and eData.text ~= nil then text = eData.text end
 				end
-				
-				if LocalPlayer():Team() == Team then
-					local item = createItems(grW,grH,var,text)
-					incH=incH+32
-					gr:AddItem( item )
-				end
-				
+				if eData.team and eData.team ~= nil then Team = eData.team end
+				if eData.text and eData.text ~= nil then text = eData.text end
 			end
-			
-			xNotify:AddItem(bg)
-			xNotify:SetTall(incH + 8)
-			
-			curshow = curshow + 1
+
+			if LocalPlayer():Team() == Team then
+				local item = createItems(grW,grH,var,text)
+				incH=incH+32
+				gr:AddItem( item )
+			end
 			
 		end
+
+		xNotify:AddItem(bg)
+		xNotify:SetTall(incH + 8)
+
+		curshow = curshow + 1
+
 	end
 
 end

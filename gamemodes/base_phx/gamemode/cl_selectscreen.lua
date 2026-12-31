@@ -257,7 +257,7 @@ function PANEL:PerformLayout()
 	
 	self.btnCancel:SetPos( ScrW() * 0.5 + InnerWidth * 0.5 - self.btnCancel:GetWide(), CenterY + CENTER_HEIGHT - self.btnCancel:GetTall() - 20 )
 	
-	self.lblHoverText:SetPos( ScrW() * 0.5 - InnerWidth * 0.5 + 50, (CenterY - 150) )
+	self.lblHoverText:SetPos( ScrW() * 0.5 - InnerWidth * 0.5 + 50, CenterY - 150 )
 	self.lblHoverText:SetSize( 300, 300 )
 	
 	self.pnlMain:SetPos( self.pnlButtons.x + self.pnlButtons:GetWide() + 10, self.pnlButtons.y )
@@ -321,10 +321,10 @@ function GM:ShowTeam()
 			
 				local btn = TeamPanel:AddSelectButton( strName, func )
 				btn.m_colBackground = TeamInfo.Color
-				btn.Think = function( self ) 
-								self:SetText( Format( "%s (%i)", strName, team.NumPlayers( ID ) ))
+				btn.Think = function( pnl )
+								pnl:SetText( Format( "%s (%i)", strName, team.NumPlayers( ID ) ))
 								if ID ~= TEAM_SPECTATOR then -- skip player ammount check
-									self:SetDisabled( GAMEMODE:TeamHasEnoughPlayers( ID ) ) 
+									pnl:SetDisabled( GAMEMODE:TeamHasEnoughPlayers( ID ) )
 								end
 							end
 				

@@ -45,7 +45,7 @@ derma.DefineControl( "TeamScoreboardHeader", "", PANEL, "Panel" )
 
 
 
-local PANEL = {}
+PANEL = {}
 
 function PANEL:Init()
 

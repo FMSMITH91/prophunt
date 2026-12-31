@@ -25,7 +25,7 @@ if SERVER then
 			-- has parent? we'll use parent entity instead.
 			-- Does not matter if the entity is player or not, but our +USE simulation will always use type "USE_SET" anyway.
 			local p = ent:GetParent()
-			if (p) and p ~= nil and IsValid( p ) then ActivatorUSEr = p end
+			if p and p ~= nil and IsValid( p ) then ActivatorUSEr = p end
 			
 			if inp == "TurnOff" then --OR: if string.lower(inp) == "turnoff" then
 				-- Simulate the "+USE" behaviour, as mentioned on https://wiki.facepunch.com/gmod/Entity:Use(function)

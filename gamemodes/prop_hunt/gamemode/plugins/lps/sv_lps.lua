@@ -120,10 +120,8 @@ local function ResetPlayerStat( ply )
     -- In case of disconnect
     if PHX.LPS.SOUND.CURRENT and PHX.LPS.SOUND.CURRENT ~= nil and 
     PHX.LPS.SOUND.CURRENT.Owner and PHX.LPS.SOUND.CURRENT.Owner ~= nil and 
-    PHX.LPS.SOUND.CURRENT.sndObj and PHX.LPS.SOUND.CURRENT.sndObj then
-        if PHX.LPS.SOUND.CURRENT.Owner == ply then
-            PHX.LPS.SOUND.CURRENT.sndObj:Stop()
-        end
+    PHX.LPS.SOUND.CURRENT.sndObj and PHX.LPS.SOUND.CURRENT.sndObj and PHX.LPS.SOUND.CURRENT.Owner == ply then
+        PHX.LPS.SOUND.CURRENT.sndObj:Stop()
     end
     
     -- Client side indicator, they are networked.

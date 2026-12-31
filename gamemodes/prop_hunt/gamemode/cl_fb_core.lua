@@ -168,8 +168,6 @@ function PHXPM_openFileBrowser( ply, global, sub, svContents, wTitle )
 			local ico = bg:Add("SpawnIcon", bg)
 			ico:SetModel( model )
 			ico.DoClick = function(self)
-				local bg = self:GetParent()
-				
 				if !bg.selected then
 					bg:SetBackgroundColor(Color(220,20,20))
 					bg.model = self:GetModelName()
@@ -225,18 +223,16 @@ function PHXPM_openFileBrowser( ply, global, sub, svContents, wTitle )
 		function f:markPropExist( mdlname )
 			local icons = self.list:GetChildren()[1]:GetChildren()[1]:GetChildren()
 			
-			if icons and icons ~= nil then
-				if (not table.IsEmpty(icons)) then
-					for _,ic in ipairs(icons) do
-						local realIcon = ic:GetChildren()[1]
-						if realIcon:GetModelName() == mdlname then
-							ic._oldbg = ic:GetBackgroundColor()
-							ic:SetBackgroundColor(Color(92,197,222))
-							timer.Simple(2, function()
-								if (ic and ic ~= nil) and ic:IsValid() then ic:SetBackgroundColor(ic._oldbg) end
-							end)
-							break --stop once it found.
-						end
+			if icons and icons ~= nil and not table.IsEmpty(icons) then
+				for _,ic in ipairs(icons) do
+					local realIcon = ic:GetChildren()[1]
+					if realIcon:GetModelName() == mdlname then
+						ic._oldbg = ic:GetBackgroundColor()
+						ic:SetBackgroundColor(Color(92,197,222))
+						timer.Simple(2, function()
+							if (ic and ic ~= nil) and ic:IsValid() then ic:SetBackgroundColor(ic._oldbg) end
+						end)
+						break --stop once it found.
 					end
 				end
 			end
@@ -307,23 +303,21 @@ function PHXPM_openFileBrowser( ply, global, sub, svContents, wTitle )
 		f.btn.DoClick = function()
 			local icons = f.list:GetChildren()[1]:GetChildren()[1]:GetChildren()
 			
-			if icons and icons ~= nil then
-				if (not table.IsEmpty(icons)) then
-					for _,ic in ipairs(icons) do
-						if ic.selected or (ic.markeddontexist and ic.markeddontexist ~= nil) then
-							-- ic.model is only set by clicking, so a yellow icon nobody clicked
-							-- would stay in tblModify and be uploaded again on the next Apply.
-							local realIcon = ic:GetChildren()[1]
-							local mdl = ic.model or ( IsValid(realIcon) and realIcon:GetModelName() )
-							if mdl then table.RemoveByValue(tblModify, mdl) end
-							ic:Remove()
-						end
+			if icons and icons ~= nil and not table.IsEmpty(icons) then
+				for _,ic in ipairs(icons) do
+					if ic.selected or (ic.markeddontexist and ic.markeddontexist ~= nil) then
+						-- ic.model is only set by clicking, so a yellow icon nobody clicked
+						-- would stay in tblModify and be uploaded again on the next Apply.
+						local realIcon = ic:GetChildren()[1]
+						local mdl = ic.model or ( IsValid(realIcon) and realIcon:GetModelName() )
+						if mdl then table.RemoveByValue(tblModify, mdl) end
+						ic:Remove()
 					end
-					
-					if !f.isHaventSave then
-						f.btnApply:SetDisabled(false)
-						f.isHaventSave = true
-					end
+				end
+
+				if !f.isHaventSave then
+					f.btnApply:SetDisabled(false)
+					f.isHaventSave = true
 				end
 			end
 			
@@ -332,18 +326,16 @@ function PHXPM_openFileBrowser( ply, global, sub, svContents, wTitle )
 		function f:updatePreview()
 			local icons = self.list:GetChildren()[1]:GetChildren()[1]:GetChildren()
 			
-			if icons and icons ~= nil then
-				if (not table.IsEmpty(icons)) then
-					for _,ic in ipairs(icons) do
-						-- don't remove, but we'll mark as 'markeddontexist' instead!						
-						local realIcon = ic:GetChildren()[1]
-						if !table.HasValue(_G[global][sub], realIcon:GetModelName()) then
-							ic.markeddontexist = true
-							ic:SetBackgroundColor(Color(255,200,16))
-							realIcon:SetTooltip(PHX:FTranslate("PHZ_tooltip_wasmarked"))
-						end
-						if !ic.markeddontexist then ic:Remove() end
+			if icons and icons ~= nil and not table.IsEmpty(icons) then
+				for _,ic in ipairs(icons) do
+					-- don't remove, but we'll mark as 'markeddontexist' instead!
+					local realIcon = ic:GetChildren()[1]
+					if !table.HasValue(_G[global][sub], realIcon:GetModelName()) then
+						ic.markeddontexist = true
+						ic:SetBackgroundColor(Color(255,200,16))
+						realIcon:SetTooltip(PHX:FTranslate("PHZ_tooltip_wasmarked"))
 					end
+					if !ic.markeddontexist then ic:Remove() end
 				end
 			end
 			

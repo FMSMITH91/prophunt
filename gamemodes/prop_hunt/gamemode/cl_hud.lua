@@ -108,9 +108,7 @@ end
 -- Hook sections
 hook.Add("HUDShouldDraw", "PHX.ShouldHideHUD", function(hudname)
 	-- make sure matw is already installed, otherwise don't use new HUD.
-	if PHX:GetCLCVar( "ph_hud_use_new" ) and (not matw:IsError()) then
-		if (hide[hudname]) then return false end
-	end
+	if PHX:GetCLCVar( "ph_hud_use_new" ) and (not matw:IsError()) and hide[hudname] then return false end
 end)
 
 hook.Add("Think", "PHX.GUIAvatarUI_Think", function()
@@ -134,11 +132,10 @@ hook.Add("Think", "PHX.GUIAvatarUI_Think", function()
 	
 	end
 	
-	if IsValid(LocalPlayer()) and (!LocalPlayer():Alive() or !state or (LocalPlayer():Team() == TEAM_SPECTATOR or LocalPlayer():Team() == TEAM_UNASSIGNED)) then
-		if IsValid(PHX.HUD.ava) then
-			PHX.HUD.ava:SetVisible(false)
-			PHX.HUD.ava:Remove()
-		end
+	if IsValid(LocalPlayer()) and (!LocalPlayer():Alive() or !state or (LocalPlayer():Team() == TEAM_SPECTATOR or LocalPlayer():Team() == TEAM_UNASSIGNED)) and
+		IsValid(PHX.HUD.ava) then
+		PHX.HUD.ava:SetVisible(false)
+		PHX.HUD.ava:Remove()
 	end
 	
 end)
@@ -203,7 +200,7 @@ hook.Add("HUDPaint", "PHX.MainHUD", function()
 			surface.SetDrawColor( indic.rotate[Rstate] )
 		end
 		surface.SetMaterial( indic.rotate.mat )
-		surface.DrawTexturedRect( pos.x + (172), pos.y + 82, 32, 32 )
+		surface.DrawTexturedRect( pos.x + 172, pos.y + 82, 32, 32 )
 		
 		if LocalPlayer():Team() == TEAM_HUNTERS then
 			if LocalPlayer():FlashlightIsOn() then
@@ -215,7 +212,7 @@ hook.Add("HUDPaint", "PHX.MainHUD", function()
 			surface.SetDrawColor( indic.light[CL_GLOBAL_LIGHT_STATE] )
 		end
 		surface.SetMaterial( indic.light.mat )
-		surface.DrawTexturedRect( pos.x + (140), pos.y + 28, 32, 32 )
+		surface.DrawTexturedRect( pos.x + 140, pos.y + 28, 32, 32 )
 		
 		if LocalPlayer():Team() == TEAM_HUNTERS then
 			surface.SetDrawColor(disabledcolor)
@@ -223,7 +220,7 @@ hook.Add("HUDPaint", "PHX.MainHUD", function()
 			surface.SetDrawColor( indic.halo[tonumber( GetConVar("ph_cl_halos"):GetInt() )])
 		end
 		surface.SetMaterial( indic.halo.mat )
-		surface.DrawTexturedRect( pos.x + (82), pos.y + 7, 32, 32 )
+		surface.DrawTexturedRect( pos.x + 82, pos.y + 7, 32, 32 )
 		
 		if LocalPlayer():Armor() < 10 then
 			surface.SetDrawColor( indic.armor[0] )
@@ -231,7 +228,7 @@ hook.Add("HUDPaint", "PHX.MainHUD", function()
 			surface.SetDrawColor( indic.armor[1] )
 		end
 		surface.SetMaterial( indic.armor.mat )
-		surface.DrawTexturedRect (pos.x + (22), pos.y + 18, 32, 32 )
+		surface.DrawTexturedRect (pos.x + 22, pos.y + 18, 32, 32 )
 	end
 	
 	-- Weapon HUD
@@ -323,19 +320,18 @@ hook.Add("HUDPaint", "PHX.MainHUD", function()
 	end
 	
 	-- the Team Bar. This requires at least 4 players to get this displayed.
-	if PHX:GetCLCVar( "ph_show_team_topbar" ) then
-		if ((player.GetCount() >= 4 && LocalPlayer():Alive()) && (LocalPlayer():Team() != TEAM_UNASSIGNED && LocalPlayer():Team() != TEAM_SPECTATOR)) then
-			surface.SetDrawColor( 255, 255, 255, 255 )
-			surface.SetMaterial( hudtopbar.mat )
-			surface.DrawTexturedRect( hudtopbar.x, hudtopbar.y, 400, 50 )
-			
-			-- Draw Props
-			draw.DrawText( TranslateMe("TEAM_PROPS"), "PHX.TopBarFont", 4, hudtopbar.y + 2, Color(255,255,255,255), TEXT_ALIGN_LEFT )
-			draw.DrawText( tostring(PopulateAliveTeam(TEAM_PROPS)), "PHX.TopBarFontTeam", 120, hudtopbar.y - 7, Color(255,255,255,255), TEXT_ALIGN_LEFT )
-			
-			-- Draw Hunters
-			draw.DrawText( TranslateMe("TEAM_HUNTERS"), "PHX.TopBarFont", 350, hudtopbar.y + 22, Color(255,255,255,255), TEXT_ALIGN_RIGHT )
-			draw.DrawText( tostring(PopulateAliveTeam(TEAM_HUNTERS)), "PHX.TopBarFontTeam", 210, hudtopbar.y - 7, Color(255,255,255,255), TEXT_ALIGN_LEFT )
-		end
+	if PHX:GetCLCVar( "ph_show_team_topbar" ) and
+		(player.GetCount() >= 4 && LocalPlayer():Alive()) && (LocalPlayer():Team() != TEAM_UNASSIGNED && LocalPlayer():Team() != TEAM_SPECTATOR) then
+		surface.SetDrawColor( 255, 255, 255, 255 )
+		surface.SetMaterial( hudtopbar.mat )
+		surface.DrawTexturedRect( hudtopbar.x, hudtopbar.y, 400, 50 )
+
+		-- Draw Props
+		draw.DrawText( TranslateMe("TEAM_PROPS"), "PHX.TopBarFont", 4, hudtopbar.y + 2, Color(255,255,255,255), TEXT_ALIGN_LEFT )
+		draw.DrawText( tostring(PopulateAliveTeam(TEAM_PROPS)), "PHX.TopBarFontTeam", 120, hudtopbar.y - 7, Color(255,255,255,255), TEXT_ALIGN_LEFT )
+
+		-- Draw Hunters
+		draw.DrawText( TranslateMe("TEAM_HUNTERS"), "PHX.TopBarFont", 350, hudtopbar.y + 22, Color(255,255,255,255), TEXT_ALIGN_RIGHT )
+		draw.DrawText( tostring(PopulateAliveTeam(TEAM_HUNTERS)), "PHX.TopBarFontTeam", 210, hudtopbar.y - 7, Color(255,255,255,255), TEXT_ALIGN_LEFT )
 	end
 end)

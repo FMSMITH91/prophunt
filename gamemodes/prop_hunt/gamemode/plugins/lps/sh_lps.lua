@@ -175,9 +175,7 @@ end
 hook.Add("SetupMove", "LPS.CLShootWeapon",function( ply, mv ) --Move ?
     if not IsFirstTimePredicted() then return end
     if not IsValid(ply) then return end
-    if CLIENT then
-        if ply != LocalPlayer() then return end
-    end
+    if CLIENT and ply != LocalPlayer() then return end
     
     -- make sure 3 of these entities are exists!
     local wepEnt    = ply:GetLPSWeaponEntity()

@@ -45,8 +45,8 @@ local function ManageFavTaunt( ply, tbl, bShouldSave )
 	local r = file.Read( path , "DATA" )
 	local t = {}
 	
-	if r and (r) ~= nil then t = util.JSONToTable( r ) end
-	if t and (t) ~= nil and istable(t) then
+	if r and r ~= nil then t = util.JSONToTable( r ) end
+	if t and t ~= nil and istable(t) then
 		print("[Taunt Menu] Favorite Taunt File Loaded Successfully. Have Fun! ")
 		tbl = t
 	else
@@ -484,7 +484,7 @@ local function MainFrame()
 	function window.comb:SortAndStyle( pnl )
 		pnl:SortByColumn(1,false)
 		
-		pnl.Paint = function(self,w,h)
+		pnl.Paint = function(_,w,h)
 			surface.SetDrawColor(Color(50,50,50,180))
 			surface.DrawRect(0,0,w,h)
 		end
@@ -662,7 +662,7 @@ local function MainFrame()
             end
 			local me = LocalPlayer()
 			local cvOverlap = PHX:GetCVar( "ph_overlap_taunt" )
-			if (not cvOverlap and (me.last_taunt)) then me:StopSound( me.last_taunt ) end
+			if (not cvOverlap and me.last_taunt) then me:StopSound( me.last_taunt ) end
             me:EmitSound( getline, 0, pt )
 			me.last_taunt = getline
 			PHX:AddChat(PHX:Translate("TM_NOTICE_PLAYPREVIEW", "["..Name.."] : "..getline), Color(20,220,0))
@@ -716,7 +716,7 @@ local function MainFrame()
 			
 			local menu = DermaMenu()
 			menu:AddOption(PHX:FTranslate("TM_TOOLTIP_PREVIEW"), function() 
-                if hasLines and (window) and IsValid(window.frame) then 
+                if hasLines and window and IsValid(window.frame) then
                     --surface.PlaySound(getline);
                     local pt = 100
                     if window.ckpitch:GetChecked() then
@@ -728,7 +728,7 @@ local function MainFrame()
                     end
 					local me = LocalPlayer()
 					local cvOverlap = PHX:GetCVar( "ph_overlap_taunt" )
-					if (not cvOverlap and (me.last_taunt)) then me:StopSound( me.last_taunt ) end
+					if (not cvOverlap and me.last_taunt) then me:StopSound( me.last_taunt ) end
 					me:EmitSound( getline, 0, pt )
 					me.last_taunt = getline
                     PHX:AddChat(PHX:Translate("TM_NOTICE_PLAYPREVIEW", "["..Name.."] : "..getline), Color(20,220,0)); 
@@ -749,14 +749,14 @@ local function MainFrame()
 			
 			menu:AddOption(PHX:FTranslate("TM_TOOLTIP_PLAYTAUNT"), function() if hasLines then SendToServer(Name,getline); end end):SetIcon("icon16/sound.png")
 			menu:AddOption(PHX:FTranslate("TM_TOOLTIP_PLAYCLOSE"), function()
-				if hasLines and (window) and IsValid(window.frame) then
+				if hasLines and window and IsValid(window.frame) then
 					SendToServer(Name,getline)
 					window.frame:Close()
 				end 
 			end):SetIcon("icon16/sound_delete.png")
 			menu:AddSpacer()
 			menu:AddOption(PHX:FTranslate("TM_MENU_CLOSE"), function()
-				if (window) and IsValid(window.frame) then
+				if window and IsValid(window.frame) then
 					window.frame:Close()
 				end
 			end):SetIcon("icon16/cross.png")
@@ -800,7 +800,7 @@ end)
 
 hook.Add("ShutDown", "PHX.SaveFavFile", function()
 	-- An emptied list must be saved too, or the old favourites load next time.
-	if (PHX.FavoriteTaunts) and istable(PHX.FavoriteTaunts) and
+	if PHX.FavoriteTaunts and istable(PHX.FavoriteTaunts) and
 		(favChanged or !table.IsEmpty(PHX.FavoriteTaunts)) then
 		print("[Taunt Menu] Saving 'Favorite Taunt' into a file... Done!")
 		ManageFavTaunt( LocalPlayer(), PHX.FavoriteTaunts, true )

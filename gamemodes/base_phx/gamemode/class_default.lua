@@ -57,7 +57,7 @@ end
 
 player_class.Register( "Default", CLASS )
 
-local CLASS = {}
+CLASS = {}
 CLASS.DisplayName			= "Spectator Class"
 CLASS.DrawTeamRing			= false
 CLASS.PlayerModel			= "models/player.mdl"

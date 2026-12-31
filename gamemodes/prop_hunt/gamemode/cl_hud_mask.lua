@@ -40,7 +40,7 @@ end
  
 function PANEL:OnSizeChanged(w, h)
     self.Avatar:SetSize(self:GetWide(), self:GetTall())
-    self.points = math.Max((self:GetWide()/4), 32)
+    self.points = math.Max(self:GetWide()/4, 32)
     self.poly = MakeCirclePoly(self:GetWide()/2, self:GetTall()/2, self:GetWide()/2, self.points)
 end
  

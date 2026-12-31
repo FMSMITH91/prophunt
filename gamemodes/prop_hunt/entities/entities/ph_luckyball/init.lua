@@ -41,13 +41,11 @@ function ENT:Use(activator)
 	if self.Consumed or self:IsMarkedForDeletion() then return end
 	
 	if GAMEMODE:InRound() && IsValid(activator) && activator:IsPlayer() && activator:Alive() && activator:Team() == TEAM_HUNTERS then
-		if activator:Team() == TEAM_HUNTERS and activator:Alive() then
-			self.Consumed = true
-			local DoItem = PHX.LUCKY_BALL.Items[math.random(1,#PHX.LUCKY_BALL.Items)]; DoItem(activator);
-			hook.Call("PH_OnLuckyBallPickup", nil, activator)
-			self:EmitSound( Sound( self.sounds[math.random(1,#self.sounds)] ) )
-			self:Remove()
-		end
+		self.Consumed = true
+		local DoItem = PHX.LUCKY_BALL.Items[math.random(1,#PHX.LUCKY_BALL.Items)]; DoItem(activator);
+		hook.Call("PH_OnLuckyBallPickup", nil, activator)
+		self:EmitSound( Sound( self.sounds[math.random(1,#self.sounds)] ) )
+		self:Remove()
 	end
 end
 
