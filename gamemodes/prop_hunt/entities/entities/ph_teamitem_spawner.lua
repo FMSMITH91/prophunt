@@ -4,6 +4,16 @@ ENT.Base = "base_point"
 ENT.Items 		= { "ph_luckyball", "ph_devilball", "ph_ultpointball" }
 ENT.MsgPrefix 	= "[PH:X Item Spawner] "
 
+-- An item that is turned off removes itself; this keeps its spawn sound quiet as well.
+local ItemSetting = {
+	["ph_luckyball"] = "ph_enable_lucky_balls",
+	["ph_devilball"] = "ph_enable_devil_balls",
+}
+local function IsTurnedOff( cls )
+	local setting = ItemSetting[ cls ]
+	return setting ~= nil and not PHX:QCVar( setting )
+end
+
 --temp cvar because we dont want to mess sh_convars.lua due to new upcoming PHX update
 -- NOTE: this file is run again on gamemode reload and on clients, where the ConVar
 -- may already exist - always end up holding the object, never nil.
@@ -109,6 +119,8 @@ function ENT:makeEntity()
 	end
 
     local entToSpawn = self.Items[ self:GetSpawnEntity() ]
+	if IsTurnedOff( entToSpawn ) then return end
+
     local amount = math.Clamp(self:GetAmount(), 1, 5) -- Clamp Amount to 5.
     local SpawnOn = self:GetEntityName()
     

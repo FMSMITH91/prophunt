@@ -380,6 +380,7 @@ GM.PHXContributors			= {
 	"Clã | BR | The Fire Fuchs (Portuguese/Brazil Translation)",
 	"Talha Berkay Akbulut aka Matt (Turkish Translation)",
 	"Ryo567, Kurayashi (Spannish Translation)",
+	"Torktumlaren (Swedish Translation)",
 	"Dralga (Discord Helper)","@yttoxictripz", "Pascual","Yam","adk","Jonpopnycorn","Thundernerd"
 }
 

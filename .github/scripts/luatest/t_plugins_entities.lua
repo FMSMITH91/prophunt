@@ -44,7 +44,8 @@ loadblocks("sh_convar.lua@cvars",
   .. extractAll(GMDIR .. "sh_convar.lua", { [[^function PHX:AddCVar]], [[^function PHX:GetCVar]], [[^function PHX:QCVar]] }))
 do
   local specs = {}
-  for _, n in ipairs{ "ph_allow_armor", "ph_freezecam", "ph_hunter_kill_bonus", "ph_decoy_health" } do
+  for _, n in ipairs{ "ph_allow_armor", "ph_freezecam", "ph_hunter_kill_bonus", "ph_decoy_health",
+                       "ph_enable_lucky_balls", "ph_enable_devil_balls", "ph_enable_decoy_reward" } do
     specs[#specs + 1] = ([=[^CVAR\["%s"\]]=]):format(n)
   end
   loadblocks("sh_convar.lua@defs", "local CVAR = {}\n" .. extractAll(GMDIR .. "sh_convar.lua", specs)

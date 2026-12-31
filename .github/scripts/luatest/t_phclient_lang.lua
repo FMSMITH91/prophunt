@@ -41,7 +41,7 @@ local function boot()
   return attempt(S.fire, "Initialize")
 end
 check("Initialize with every shipped language", boot(), "ok")
-check("12 languages loaded", table.Count(PHX.LANGUAGES), 12)
+check("13 languages loaded", table.Count(PHX.LANGUAGES), 13)
 
 local function as(lang, fn, ...)
   S.cvars["ph_cl_language"].v = lang
@@ -56,6 +56,8 @@ check("LPS phrase reached English", EN_LPS, "The Last Prop is Resisting!")
 check("en_us, LPS phrase", as("en_us", PHX.Translate, "LASTPROP_ANNOUNCE_ALL"), EN_LPS)
 check("de, LPS phrase is still German's own", as("de", PHX.Translate, "LASTPROP_ANNOUNCE_ALL"),
       PHX.LANGUAGES.de.LASTPROP_ANNOUNCE_ALL)
+check("sv, own phrase is Swedish", as("sv_se", PHX.Translate, "PHXM_MV_TITLE"), "Rösta på nästa karta")
+check("sv, LPS phrase is Swedish", as("sv_se", PHX.Translate, "LASTPROP_ANNOUNCE"), "Du är Sista Föremålet Levande!")
 check("tr, own phrase is still Turkish", as("tr", PHX.Translate, "HUD_ROTLOCK"), "Nesne Döndürme: Kitli")
 check("tr, LPS phrase (no Turkish LPS file) -> English", as("tr", PHX.Translate, "LASTPROP_ANNOUNCE_ALL"), EN_LPS)
 check("unloaded code xx -> English", as("xx", PHX.Translate, "LASTPROP_ANNOUNCE_ALL"), EN_LPS)

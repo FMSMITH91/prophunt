@@ -188,7 +188,7 @@ local h = io.popen("ls '" .. repo .. langDir .. "'")
 local langFiles = {}
 for name in h:lines() do if name:match("%.lua$") then langFiles[#langFiles + 1] = name end end
 h:close()
-check("found the shipped languages", #langFiles, 12)
+check("found the shipped languages", #langFiles, 13)
 for _, name in ipairs(langFiles) do loadLang(langDir .. name) end
 local failures = {}
 for code in pairs(PHX.LANGUAGES) do
@@ -206,7 +206,7 @@ for code in pairs(PHX.LANGUAGES) do
   end
 end
 S.cvars["ph_cl_language"].v = "en_us"; S.cvars["ph_cl_decoy_spawn_key"].v = "2"
-check("12 languages x auto on/off x key bound/cleared", table.concat(failures, "; "), "")
+check("13 languages x auto on/off x key bound/cleared", table.concat(failures, "; "), "")
 
 print("\n== [#159] prop panel follows a resolution change ==")
 spawn()
